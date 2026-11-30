@@ -264,6 +264,15 @@ components:
                     description: The validation rules for the requested stage and
                         payload type, in no particular order.
                 shadowRules:
+                    example:
+                      - id: 1
+                        defaultSeverity: ERROR
+                        stage: STRUCTURAL
+                        name: netex-xsd
+                        description: Validates the file against its XSD.
+                        owner: 2
+                        version: 4
+                        mode: SHADOW
                     type: array
                     items:
                         $ref: '#/components/schemas/ValidationRule'
@@ -289,15 +298,8 @@ components:
                     name: netex-xsd
                     description: Validates the file against its XSD.
                     owner: 2
-                    version: 3
-                    mode: ACTIVE
-                    xsdRule:
-                        message: File does not match its XSD.
-                        schemas:
-                          - versionPattern: 1\.15:NO-NeTEx-networktimetable:1\.5
-                            xsdPath: xsd/netex/NeTEx_publication.xsd
-                        fileFilter: .*\.xml
-                    updatedAt: '2026-01-01T00:00:00Z'
+                    version: 4
+                    mode: SHADOW
         ProblemDetail:
             description: RFC 9457 Problem Details for HTTP APIs.
             required:

@@ -107,7 +107,9 @@ message ListValidationRulesForStageResponse {
   // and carries the id of the rule it is a version of, so a rule can appear both in
   // `validation_rules` (its live version) and here (its next one). They must be run apart from
   // `validation_rules`, and their results kept out of any verdict or score.
-  repeated entur.validation.v1.ValidationRule shadow_rules = 2;
+  repeated entur.validation.v1.ValidationRule shadow_rules = 2 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"version\": 4, \"mode\": \"SHADOW\"}]"}
+  }];
 }
 
 // Request for ListAreasForRules.
