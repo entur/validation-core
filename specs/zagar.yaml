@@ -435,6 +435,8 @@ components:
                         name: netex-xsd
                         description: Validates the file against its XSD.
                         owner: 2
+                        version: 3
+                        mode: ACTIVE
                         xsdRule:
                             message: File does not match its XSD.
                             schemas:
@@ -597,6 +599,8 @@ components:
                     name: netex-xsd
                     description: Validates the file against its XSD.
                     owner: 2
+                    version: 3
+                    mode: ACTIVE
                     xsdRule:
                         message: File does not match its XSD.
                         schemas:
@@ -773,6 +777,27 @@ components:
                     type: integer
                     description: The database id of the owner of the validation rule.
                     format: int32
+                version:
+                    readOnly: true
+                    example: 3
+                    type: integer
+                    description: |-
+                        The version of the validation rule this message carries, numbered from 1. The rule keeps its
+                         `id` across versions; every change to its content is a new version. Unset (0) when the
+                         producer doesn't version its rules.
+                    format: int32
+                mode:
+                    readOnly: true
+                    example: ACTIVE
+                    enum:
+                      - RULE_MODE_UNSPECIFIED
+                      - ACTIVE
+                      - SHADOW
+                    type: string
+                    description: |-
+                        How this version is run. `ACTIVE` (or unset) for the live version; `SHADOW` for a version
+                         that is only being observed, whose results must not count towards any verdict or score.
+                    format: enum
                 xsdRule:
                     allOf:
                       - $ref: '#/components/schemas/XsdRule'
@@ -801,6 +826,8 @@ components:
                 name: netex-xsd
                 description: Validates the file against its XSD.
                 owner: 2
+                version: 3
+                mode: ACTIVE
                 xsdRule:
                     message: File does not match its XSD.
                     schemas:

@@ -263,6 +263,16 @@ components:
                         $ref: '#/components/schemas/ValidationRule'
                     description: The validation rules for the requested stage and
                         payload type, in no particular order.
+                shadowRules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ValidationRule'
+                    description: |-
+                        The shadow versions of rules in scope, in no particular order: versions that are being
+                         observed on real deliveries but are not live. Each has `mode` SHADOW and its own `version`,
+                         and carries the id of the rule it is a version of, so a rule can appear both in
+                         `validation_rules` (its live version) and here (its next one). They must be run apart from
+                         `validation_rules`, and their results kept out of any verdict or score.
             description: Response for ListValidationRulesForStage.
             example:
                 validationRules:
@@ -272,6 +282,22 @@ components:
                     name: netex-xsd
                     description: Validates the file against its XSD.
                     owner: 2
+                shadowRules:
+                  - id: 1
+                    defaultSeverity: ERROR
+                    stage: STRUCTURAL
+                    name: netex-xsd
+                    description: Validates the file against its XSD.
+                    owner: 2
+                    version: 3
+                    mode: ACTIVE
+                    xsdRule:
+                        message: File does not match its XSD.
+                        schemas:
+                          - versionPattern: 1\.15:NO-NeTEx-networktimetable:1\.5
+                            xsdPath: xsd/netex/NeTEx_publication.xsd
+                        fileFilter: .*\.xml
+                    updatedAt: '2026-01-01T00:00:00Z'
         ProblemDetail:
             description: RFC 9457 Problem Details for HTTP APIs.
             required:
@@ -408,6 +434,27 @@ components:
                     type: integer
                     description: The database id of the owner of the validation rule.
                     format: int32
+                version:
+                    readOnly: true
+                    example: 3
+                    type: integer
+                    description: |-
+                        The version of the validation rule this message carries, numbered from 1. The rule keeps its
+                         `id` across versions; every change to its content is a new version. Unset (0) when the
+                         producer doesn't version its rules.
+                    format: int32
+                mode:
+                    readOnly: true
+                    example: ACTIVE
+                    enum:
+                      - RULE_MODE_UNSPECIFIED
+                      - ACTIVE
+                      - SHADOW
+                    type: string
+                    description: |-
+                        How this version is run. `ACTIVE` (or unset) for the live version; `SHADOW` for a version
+                         that is only being observed, whose results must not count towards any verdict or score.
+                    format: enum
                 xsdRule:
                     allOf:
                       - $ref: '#/components/schemas/XsdRule'
@@ -436,6 +483,8 @@ components:
                 name: netex-xsd
                 description: Validates the file against its XSD.
                 owner: 2
+                version: 3
+                mode: ACTIVE
                 xsdRule:
                     message: File does not match its XSD.
                     schemas:

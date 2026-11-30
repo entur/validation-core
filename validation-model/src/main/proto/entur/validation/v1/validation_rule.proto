@@ -57,6 +57,24 @@ message ValidationRule {
     }
   ];
 
+  // The version of the validation rule this message carries, numbered from 1. The rule keeps its
+  // `id` across versions; every change to its content is a new version. Unset (0) when the
+  // producer doesn't version its rules.
+  int32 version = 10 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "3"}
+    }
+  ];
+  // How this version is run. `ACTIVE` (or unset) for the live version; `SHADOW` for a version
+  // that is only being observed, whose results must not count towards any verdict or score.
+  RuleMode mode = 11 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"ACTIVE\""}
+    }
+  ];
+
   // The concrete instances of this validation rule, with specialized fields.
   oneof rule {
     // An XSD rule.

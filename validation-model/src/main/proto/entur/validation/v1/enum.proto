@@ -56,3 +56,15 @@ enum ValidationDataMode {
   // Synthetic data uploaded by a user for testing.
   TEST = 2;
 }
+
+// How a validation rule is run: as part of the official validation, or only to observe how it would
+// behave.
+enum RuleMode {
+  // Unspecified mode. Treated as ACTIVE.
+  RULE_MODE_UNSPECIFIED = 0;
+  // The rule is the live version: its findings count towards the validation's verdict and scores.
+  ACTIVE = 1;
+  // The rule is a version being shadowed: it is run on real deliveries, but its findings are only
+  // recorded for comparison and never count towards a verdict, a progress overview or a score.
+  SHADOW = 2;
+}
