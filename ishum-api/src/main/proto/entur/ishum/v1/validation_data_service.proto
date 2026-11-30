@@ -45,11 +45,11 @@ service ValidationDataService {
     option (gnostic.openapi.v3.operation) = {summary: "List every distinct originator that has validation data."};
   }
 
-  // Delete the TEST validation data row named external_id, along with every file ever stored for it.
+  // Delete the TEST validation data row named external_id, along with every file stored for it.
   // Only a TEST row can be deleted this way!
   rpc DeleteValidationData(DeleteValidationDataRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {delete: "/validation/v1/validation-data/{external_id}"};
-    option (gnostic.openapi.v3.operation) = {summary: "Delete a TEST row and every file ever stored for it."};
+    option (gnostic.openapi.v3.operation) = {summary: "Delete a TEST row and every file stored for it."};
     option (entur.http.v1.failure) = {
       code: "404"
       description: "No validation data exists with the given external id."

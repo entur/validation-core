@@ -206,9 +206,9 @@ paths:
         delete:
             tags:
               - ValidationDataService
-            summary: Delete a TEST row and every file ever stored for it.
+            summary: Delete a TEST row and every file stored for it.
             description: |-
-                Delete the TEST validation data row named external_id, along with every file ever stored for it.
+                Delete the TEST validation data row named external_id, along with every file stored for it.
                  Only a TEST row can be deleted this way!
             operationId: ValidationDataService_DeleteValidationData
             parameters:
