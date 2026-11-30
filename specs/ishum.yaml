@@ -126,6 +126,39 @@ paths:
                         application/problem+json:
                             schema:
                                 $ref: '#/components/schemas/ProblemDetail'
+    /validation/v1/test-validation-data/{externalId}:
+        delete:
+            tags:
+              - ValidationDataService
+            summary: Delete a TEST row and every file ever stored for it.
+            description: |-
+                Delete the TEST row named external_id, along with every file ever stored for it. Only a TEST
+                 row can be deleted this way.
+            operationId: ValidationDataService_DeleteTestValidationData
+            parameters:
+              - name: externalId
+                in: path
+                description: The external id of the TEST row to delete.
+                required: true
+                schema:
+                    type: string
+            responses:
+                '200':
+                    description: OK
+                    content: {}
+                '404':
+                    description: No validation data exists with the given external
+                        id.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
+                '409':
+                    description: The row named external_id is not a TEST row.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
     /validation/v1/validation-data:
         get:
             tags:

@@ -136,7 +136,7 @@ validation services would otherwise each write themselves.
 | `exposed-utils` | Storing those messages in Postgres with the Exposed SQL library | `ConcurrencySupport` (ETag/`If-Match`), `PagingSupport` + `SortableProperties` (`order_by` and cursor paging), `PostgresEnumColumnType` |
 | `api-utils` | Spring WebFlux REST services | Protobuf JSON codecs, `ApiExceptionHandler` (exceptions to `ProblemDetail`), `OpenApiController` (serves the spec), `AudienceValidationGuard`, `MethodSecurityConfig` |
 | `kafka-utils` | Kafka producers and listeners | Tracing interceptors, dead-lettering, client config (`KafkaClientProperties`, `KafkaSasl`, `singleRecordContainerFactory`), `sanitizeForLog`, `RegistrySanitizedSchema` (see below) |
-| `gcs-utils` | Reading and polling objects in Google Cloud Storage | `parseGcsUri`, `readIfChanged`/`newest`/`listGenerations`, `GcsFile`, `asGenerationInstant` |
+| `gcs-utils` | Reading and polling objects in Google Cloud Storage | `parseGcsUri`, `readIfChanged`/`newest`/`listGenerations`/`deletePrefix`, `GcsFile`, `asGenerationInstant` |
 
 The others build on `proto-utils`, except `gcs-utils`, which builds on `kafka-utils` for log
 sanitizing. `api-utils` also uses `http-model`, and `kafka-utils` uses `validation-model`.

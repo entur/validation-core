@@ -41,3 +41,11 @@ fun Storage.listGenerations(
         .iterateAll()
         .filter { it.name == objectName }
         .map { it.generation }
+
+/** Deletes every object under [bucket] whose name starts with [prefix], however many there are. */
+fun Storage.deletePrefix(
+    bucket: String,
+    prefix: String,
+) {
+    list(bucket, Storage.BlobListOption.prefix(prefix)).iterateAll().forEach { it.delete() }
+}

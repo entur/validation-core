@@ -11,6 +11,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 internal class StorageUtilsTest {
@@ -109,5 +110,30 @@ internal class StorageUtilsTest {
         whenever(
             storage.list(eq(bucket), any<Storage.BlobListOption>(), any<Storage.BlobListOption>()),
         ).thenReturn(page)
+    }
+
+    @Test
+    fun `deletePrefix deletes every blob listed under that prefix`() {
+        val first = mock<Blob>()
+        val second = mock<Blob>()
+        stubPrefixListing(listOf(first, second))
+
+        storage.deletePrefix(bucket, objectName)
+
+        verify(first).delete()
+        verify(second).delete()
+    }
+
+    @Test
+    fun `deletePrefix is a no-op when nothing matches the prefix`() {
+        stubPrefixListing(emptyList())
+
+        storage.deletePrefix(bucket, objectName)
+    }
+
+    private fun stubPrefixListing(blobs: List<Blob>) {
+        val page = mock<Page<Blob>>()
+        whenever(page.iterateAll()).thenReturn(blobs)
+        whenever(storage.list(eq(bucket), any<Storage.BlobListOption>())).thenReturn(page)
     }
 }
