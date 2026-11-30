@@ -57,6 +57,24 @@ paths:
                                     paths: {}
                                     components:
                                         schemas: {}
+    /validation/v1/originators:
+        get:
+            tags:
+              - ValidationDataService
+            summary: List every distinct originator that has validation data.
+            description: |-
+                List every distinct originator that has validation data.
+
+                 Unfiltered and unpaginated: the number of originators is small and bounded by the number of
+                 codespaces ishum sees, unlike the validation data itself.
+            operationId: ValidationDataService_ListOriginators
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListOriginatorsResponse'
     /validation/v1/parquet-tables:
         get:
             tags:
@@ -210,6 +228,23 @@ components:
             description: Represents a dynamically typed value which can be either
                 null, a number, a string, a boolean, a recursive struct value, or
                 a list of values.
+        ListOriginatorsResponse:
+            type: object
+            properties:
+                originators:
+                    example:
+                      - RUT
+                      - SKY
+                    type: array
+                    items:
+                        type: string
+                    description: Every distinct originator that has validation data,
+                        sorted ascending.
+            description: Response for ListOriginators.
+            example:
+                originators:
+                  - RUT
+                  - SKY
         ListParquetTablesResponse:
             type: object
             properties:

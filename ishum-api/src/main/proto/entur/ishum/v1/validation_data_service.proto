@@ -34,6 +34,15 @@ service ValidationDataService {
       description: "No validation data exists with the given external id."
     };
   }
+
+  // List every distinct originator that has validation data.
+  //
+  // Unfiltered and unpaginated: the number of originators is small and bounded by the number of
+  // codespaces ishum sees, unlike the validation data itself.
+  rpc ListOriginators(ListOriginatorsRequest) returns (ListOriginatorsResponse) {
+    option (google.api.http) = {get: "/validation/v1/originators"};
+    option (gnostic.openapi.v3.operation) = {summary: "List every distinct originator that has validation data."};
+  }
 }
 
 // Request for ListValidationData.
@@ -82,4 +91,15 @@ message GetValidationDataRequest {
       example: {yaml: "\"b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b\""}
     }
   ];
+}
+
+// Request for ListOriginators.
+message ListOriginatorsRequest {}
+
+// Response for ListOriginators.
+message ListOriginatorsResponse {
+  // Every distinct originator that has validation data, sorted ascending.
+  repeated string originators = 1 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "[\"RUT\", \"SKY\"]"}
+  }];
 }
