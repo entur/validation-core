@@ -60,7 +60,8 @@ enum ValidationDataMode {
 // How a validation rule is run: as part of the official validation, or only to observe how it would
 // behave.
 enum RuleMode {
-  // Unspecified mode. Treated as ACTIVE.
+  // Unspecified mode. Never valid: a consumer must reject a rule without a mode as a producer bug
+  // rather than assume ACTIVE.
   RULE_MODE_UNSPECIFIED = 0;
   // The rule is the live version: its findings count towards the validation's verdict and scores.
   ACTIVE = 1;

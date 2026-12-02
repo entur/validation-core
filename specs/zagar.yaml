@@ -816,9 +816,9 @@ components:
                       - SHADOW
                     type: string
                     description: |-
-                        How this version is run. `ACTIVE` (or unset) for the live version; `SHADOW` for a version
-                         that is only being observed, whose results must not count towards any verdict or official
-                         score.
+                        How this version is run: `ACTIVE` for the live version, `SHADOW` for a version that is only
+                         being observed, whose results must not count towards any verdict or official score. Always
+                         set; a rule with `RULE_MODE_UNSPECIFIED` is invalid and must be rejected.
                     format: enum
                 ruleId:
                     readOnly: true
