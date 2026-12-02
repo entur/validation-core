@@ -28,8 +28,8 @@ message ValidationProgress {
 
   // The outcome of each shadow version of a rule that has run since the previous progress was
   // published. A shadow result describes how a version that is not live yet would have behaved:
-  // it is never part of `overview`, the verdict, the completeness of this stage or any score, and
-  // its `validation_rule` has `mode` SHADOW.
+  // it is never part of `overview`, the verdict, the completeness of this stage or an official
+  // score, and its `validation_rule` has `mode` SHADOW.
   repeated RuleResult shadow_results = 7;
 
   // A progress bar for this validation stage. When completed + skipped = total, this stage is complete.

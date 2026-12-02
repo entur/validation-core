@@ -106,9 +106,9 @@ message ListValidationRulesForStageResponse {
   // observed on real deliveries but are not live. Each has `mode` SHADOW and its own `version`,
   // and carries the `rule_uuid` of the rule it is a version of, so a rule can appear both in
   // `validation_rules` (its live version) and here (its next one). They must be run apart from
-  // `validation_rules`, and their results kept out of any verdict or score.
+  // `validation_rules`, and their results kept out of any verdict or official score.
   repeated entur.validation.v1.ValidationRule shadow_rules = 2 [(gnostic.openapi.v3.property) = {
-    example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleUuid\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 4, \"mode\": \"SHADOW\"}]"}
+    example: {yaml: "[{\"id\": 7, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleUuid\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 4, \"mode\": \"SHADOW\"}]"}
   }];
 }
 

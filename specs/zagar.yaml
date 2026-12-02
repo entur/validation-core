@@ -311,7 +311,10 @@ components:
                       - OFFICIAL
                       - UNOFFICIAL
                     type: string
-                    description: Which of the area's two scores this is.
+                    description: |-
+                        Which of the area's scores this is. OFFICIAL counts only the results of ACTIVE rules.
+                         UNOFFICIAL counts each rule's SHADOW result in place of its ACTIVE one where it has both, plus
+                         rules with only a shadow version: how the area would score if its shadowed versions went live.
                     format: enum
             description: How well one area scored in a validation job.
             example:
@@ -411,8 +414,9 @@ components:
                     items:
                         $ref: '#/components/schemas/AreaScore'
                     description: |-
-                        The scores of each area with at least one rule that ran in the job: one OFFICIAL and one
-                         UNOFFICIAL each, ordered by area id and then kind.
+                        The scores of each area with at least one rule that ran in the job, ordered by area id and then
+                         kind: an OFFICIAL score for each area with an ACTIVE result, and an UNOFFICIAL one only for an
+                         area where a SHADOW version of at least one of its rules ran.
             description: Response for ListAreaScores.
             example:
                 items:
@@ -813,7 +817,8 @@ components:
                     type: string
                     description: |-
                         How this version is run. `ACTIVE` (or unset) for the live version; `SHADOW` for a version
-                         that is only being observed, whose results must not count towards any verdict or score.
+                         that is only being observed, whose results must not count towards any verdict or official
+                         score.
                     format: enum
                 ruleUuid:
                     readOnly: true
