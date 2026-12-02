@@ -27,19 +27,19 @@ message RuleSet {
       example: {yaml: "\"nordic-profile\""}
     }
   ];
-  // The rule_uuids of the rules in the set. A membership covers every version of the rule. Only
+  // The `rule_id`s of the rules in the set. A membership covers every version of the rule. Only
   // read on create and update; responses carry the full rules in rules.
-  repeated string rule_uuids = 3 [
+  repeated string rule_ids = 3 [
     (google.api.field_behavior) = INPUT_ONLY,
     (gnostic.openapi.v3.property) = {
       example: {yaml: "[\"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20\", \"0193a4c2-7e30-7f5b-9c2d-4a8b6f3e9a31\"]"}
     }
   ];
-  // The validation rules in the set, as referenced by rule_uuids. Always populated by the server.
+  // The validation rules in the set, as referenced by rule_ids. Always populated by the server.
   repeated ValidationRule rules = 4 [
     (google.api.field_behavior) = OUTPUT_ONLY,
     (gnostic.openapi.v3.property) = {
-      example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleUuid\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3}]"}
+      example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3}]"}
     }
   ];
   // The id external systems identify the rule set by, so they can update it: a UUID v7 in its

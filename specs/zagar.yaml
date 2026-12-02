@@ -454,7 +454,7 @@ components:
                         owner: 2
                         version: 3
                         mode: ACTIVE
-                        ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                        ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                         xsdRule:
                             message: File does not match its XSD.
                             schemas:
@@ -619,7 +619,7 @@ components:
                     owner: 2
                     version: 3
                     mode: ACTIVE
-                    ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     xsdRule:
                         message: File does not match its XSD.
                         schemas:
@@ -762,7 +762,7 @@ components:
                     type: integer
                     description: |-
                         The database id of this version of the validation rule: every version has its own. Use
-                         `rule_uuid` to identify the rule across its versions.
+                         `rule_id` to identify the rule across its versions.
                     format: int32
                 defaultSeverity:
                     example: ERROR
@@ -804,7 +804,7 @@ components:
                     type: integer
                     description: |-
                         The version of the validation rule this message carries, numbered from 1. The rule keeps its
-                         `rule_uuid` across versions; every change to its content is a new version. Unset (0) when the
+                         `rule_id` across versions; every change to its content is a new version. Unset (0) when the
                          producer doesn't version its rules.
                     format: int32
                 mode:
@@ -820,13 +820,13 @@ components:
                          that is only being observed, whose results must not count towards any verdict or official
                          score.
                     format: enum
-                ruleUuid:
+                ruleId:
                     readOnly: true
                     example: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     type: string
                     description: |-
-                        The id of the validation rule, a UUID v7 shared by all its versions: `(rule_uuid, version)`
-                         identifies one version. Empty when the producer doesn't set it.
+                        The id of the validation rule, an opaque string shared by all its versions:
+                         `(rule_id, version)` identifies one version. Empty when the producer doesn't set it.
                 xsdRule:
                     allOf:
                       - $ref: '#/components/schemas/XsdRule'
@@ -857,7 +857,7 @@ components:
                 owner: 2
                 version: 3
                 mode: ACTIVE
-                ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                 xsdRule:
                     message: File does not match its XSD.
                     schemas:

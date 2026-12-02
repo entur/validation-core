@@ -59,7 +59,7 @@ service ValidationQueryService {
     option (gnostic.openapi.v3.operation) = {summary: "List the areas each of the given validation rules is scoped to."};
     option (entur.http.v1.failure) = {
       code: "400"
-      description: "No rule uuid is given, or one is not a valid UUID."
+      description: "No rule id is given."
     };
   }
 }
@@ -100,23 +100,23 @@ message ListValidationRulesForStageRequest {
 message ListValidationRulesForStageResponse {
   // The validation rules for the requested stage and payload type, in no particular order.
   repeated entur.validation.v1.ValidationRule validation_rules = 1 [(gnostic.openapi.v3.property) = {
-    example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleUuid\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3}]"}
+    example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3}]"}
   }];
   // The shadow versions of rules in scope, in no particular order: versions that are being
   // observed on real deliveries but are not live. Each has `mode` SHADOW and its own `version`,
-  // and carries the `rule_uuid` of the rule it is a version of, so a rule can appear both in
+  // and carries the `rule_id` of the rule it is a version of, so a rule can appear both in
   // `validation_rules` (its live version) and here (its next one). They must be run apart from
   // `validation_rules`, and their results kept out of any verdict or official score.
   repeated entur.validation.v1.ValidationRule shadow_rules = 2 [(gnostic.openapi.v3.property) = {
-    example: {yaml: "[{\"id\": 7, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleUuid\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 4, \"mode\": \"SHADOW\"}]"}
+    example: {yaml: "[{\"id\": 7, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 4, \"mode\": \"SHADOW\"}]"}
   }];
 }
 
 // Request for ListAreasForRules.
 message ListAreasForRulesRequest {
-  // The rule_uuids of the validation rules to list areas for. A rule's areas are the same for all
+  // The `rule_id`s of the validation rules to list areas for. A rule's areas are the same for all
   // its versions.
-  repeated string rule_uuids = 1 [
+  repeated string rule_ids = 1 [
     (google.api.field_behavior) = REQUIRED,
     (gnostic.openapi.v3.property) = {
       min_items: 1
@@ -129,14 +129,14 @@ message ListAreasForRulesRequest {
 message ListAreasForRulesResponse {
   // The areas of each requested validation rule that exists, in no particular order.
   repeated RuleAreas rule_areas = 1 [(gnostic.openapi.v3.property) = {
-    example: {yaml: "[{\"ruleUuid\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"areas\": [{\"id\": 7, \"name\": \"Rutedata\"}, {\"id\": 9, \"name\": \"Holdeplasser\"}]}, {\"ruleUuid\": \"0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20\", \"areas\": []}]"}
+    example: {yaml: "[{\"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"areas\": [{\"id\": 7, \"name\": \"Rutedata\"}, {\"id\": 9, \"name\": \"Holdeplasser\"}]}, {\"ruleId\": \"0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20\", \"areas\": []}]"}
   }];
 }
 
 // The areas one validation rule is scoped to.
 message RuleAreas {
-  // The rule_uuid of the validation rule.
-  string rule_uuid = 1 [(google.api.field_behavior) = REQUIRED];
+  // The `rule_id` of the validation rule.
+  string rule_id = 1 [(google.api.field_behavior) = REQUIRED];
   // The areas the rule is scoped to, directly or through a rule set. Empty when the rule is in no
   // area.
   repeated AreaRef areas = 2;

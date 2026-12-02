@@ -124,10 +124,10 @@ paths:
                  area ids, so a caller can tell the two apart.
             operationId: ValidationQueryService_ListAreasForRules
             parameters:
-              - name: ruleUuids
+              - name: ruleIds
                 in: query
                 description: |-
-                    The rule_uuids of the validation rules to list areas for. A rule's areas are the same for all
+                    The `rule_id`s of the validation rules to list areas for. A rule's areas are the same for all
                      its versions.
                 schema:
                     type: array
@@ -143,7 +143,7 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ListAreasForRulesResponse'
                 '400':
-                    description: No rule uuid is given, or one is not a valid UUID.
+                    description: No rule id is given.
                     content:
                         application/problem+json:
                             schema:
@@ -224,13 +224,13 @@ components:
             properties:
                 ruleAreas:
                     example:
-                      - ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                      - ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                         areas:
                           - id: 7
                             name: Rutedata
                           - id: 9
                             name: Holdeplasser
-                      - ruleUuid: 0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20
+                      - ruleId: 0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20
                         areas: []
                     type: array
                     items:
@@ -240,13 +240,13 @@ components:
             description: Response for ListAreasForRules.
             example:
                 ruleAreas:
-                  - ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                  - ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     areas:
                       - id: 7
                         name: Rutedata
                       - id: 9
                         name: Holdeplasser
-                  - ruleUuid: 0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20
+                  - ruleId: 0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20
                     areas: []
         ListValidationRulesForStageResponse:
             type: object
@@ -259,7 +259,7 @@ components:
                         name: netex-xsd
                         description: Validates the file against its XSD.
                         owner: 2
-                        ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                        ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                         version: 3
                     type: array
                     items:
@@ -274,7 +274,7 @@ components:
                         name: netex-xsd
                         description: Validates the file against its XSD.
                         owner: 2
-                        ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                        ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                         version: 4
                         mode: SHADOW
                     type: array
@@ -283,7 +283,7 @@ components:
                     description: |-
                         The shadow versions of rules in scope, in no particular order: versions that are being
                          observed on real deliveries but are not live. Each has `mode` SHADOW and its own `version`,
-                         and carries the `rule_uuid` of the rule it is a version of, so a rule can appear both in
+                         and carries the `rule_id` of the rule it is a version of, so a rule can appear both in
                          `validation_rules` (its live version) and here (its next one). They must be run apart from
                          `validation_rules`, and their results kept out of any verdict or official score.
             description: Response for ListValidationRulesForStage.
@@ -295,7 +295,7 @@ components:
                     name: netex-xsd
                     description: Validates the file against its XSD.
                     owner: 2
-                    ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     version: 3
                 shadowRules:
                   - id: 7
@@ -304,7 +304,7 @@ components:
                     name: netex-xsd
                     description: Validates the file against its XSD.
                     owner: 2
-                    ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     version: 4
                     mode: SHADOW
         ProblemDetail:
@@ -343,12 +343,12 @@ components:
                     message: must not be blank
         RuleAreas:
             required:
-              - ruleUuid
+              - ruleId
             type: object
             properties:
-                ruleUuid:
+                ruleId:
                     type: string
-                    description: The rule_uuid of the validation rule.
+                    description: The `rule_id` of the validation rule.
                 areas:
                     type: array
                     items:
@@ -408,7 +408,7 @@ components:
                     type: integer
                     description: |-
                         The database id of this version of the validation rule: every version has its own. Use
-                         `rule_uuid` to identify the rule across its versions.
+                         `rule_id` to identify the rule across its versions.
                     format: int32
                 defaultSeverity:
                     example: ERROR
@@ -450,7 +450,7 @@ components:
                     type: integer
                     description: |-
                         The version of the validation rule this message carries, numbered from 1. The rule keeps its
-                         `rule_uuid` across versions; every change to its content is a new version. Unset (0) when the
+                         `rule_id` across versions; every change to its content is a new version. Unset (0) when the
                          producer doesn't version its rules.
                     format: int32
                 mode:
@@ -466,13 +466,13 @@ components:
                          that is only being observed, whose results must not count towards any verdict or official
                          score.
                     format: enum
-                ruleUuid:
+                ruleId:
                     readOnly: true
                     example: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     type: string
                     description: |-
-                        The id of the validation rule, a UUID v7 shared by all its versions: `(rule_uuid, version)`
-                         identifies one version. Empty when the producer doesn't set it.
+                        The id of the validation rule, an opaque string shared by all its versions:
+                         `(rule_id, version)` identifies one version. Empty when the producer doesn't set it.
                 xsdRule:
                     allOf:
                       - $ref: '#/components/schemas/XsdRule'
@@ -503,7 +503,7 @@ components:
                 owner: 2
                 version: 3
                 mode: ACTIVE
-                ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                 xsdRule:
                     message: File does not match its XSD.
                     schemas:
