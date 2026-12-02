@@ -36,20 +36,21 @@ message Area {
       example: {yaml: "2"}
     }
   ];
-  // The ids of the rules scoped directly to the area. A rule can belong to several areas. Only
-  // read on create and update; responses carry the full rules in rules.
-  repeated int32 rule_ids = 7 [
+  // The rule_uuids of the rules scoped directly to the area. A scoping covers every version of the
+  // rule. A rule can belong to several areas. Only read on create and update; responses carry the
+  // full rules in rules.
+  repeated string rule_uuids = 7 [
     (google.api.field_behavior) = INPUT_ONLY,
     (gnostic.openapi.v3.property) = {
-      example: {yaml: "[1]"}
+      example: {yaml: "[\"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\"]"}
     }
   ];
-  // The validation rules scoped directly to the area, as referenced by rule_ids. Always populated
+  // The validation rules scoped directly to the area, as referenced by rule_uuids. Always populated
   // by the server. Rules the area gets through a rule set are only listed in rule_sets.
   repeated ValidationRule rules = 4 [
     (google.api.field_behavior) = OUTPUT_ONLY,
     (gnostic.openapi.v3.property) = {
-      example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2}]"}
+      example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleUuid\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3}]"}
     }
   ];
   // The id of the payload type the area validates. Only read on create and update; responses

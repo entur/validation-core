@@ -65,6 +65,7 @@ enum RuleMode {
   // The rule is the live version: its findings count towards the validation's verdict and scores.
   ACTIVE = 1;
   // The rule is a version being shadowed: it is run on real deliveries, but its findings are only
-  // recorded for comparison and never count towards a verdict, a progress overview or a score.
+  // recorded for comparison and never count towards a verdict, a progress overview or an official
+  // score. They do count towards an unofficial score, ahead of the ACTIVE version of the same rule.
   SHADOW = 2;
 }

@@ -238,6 +238,7 @@ components:
               - areaId
               - score
               - areaName
+              - kind
             type: object
             properties:
                 areaId:
@@ -303,6 +304,15 @@ components:
                     example: Rutedata
                     type: string
                     description: The area's name in kittum when it was scored.
+                kind:
+                    example: OFFICIAL
+                    enum:
+                      - AREA_SCORE_KIND_UNSPECIFIED
+                      - OFFICIAL
+                      - UNOFFICIAL
+                    type: string
+                    description: Which of the area's two scores this is.
+                    format: enum
             description: How well one area scored in a validation job.
             example:
                 areaId: 7
@@ -312,6 +322,7 @@ components:
                 failedRules: 2
                 warningFindings: 5
                 areaName: Rutedata
+                kind: OFFICIAL
         FieldViolation:
             description: One request field that failed validation.
             required:
@@ -399,8 +410,9 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/AreaScore'
-                    description: The score of each area with at least one rule that
-                        ran in the job, ordered by area id.
+                    description: |-
+                        The scores of each area with at least one rule that ran in the job: one OFFICIAL and one
+                         UNOFFICIAL each, ordered by area id and then kind.
             description: Response for ListAreaScores.
             example:
                 items:
@@ -411,6 +423,7 @@ components:
                     failedRules: 2
                     warningFindings: 5
                     areaName: Rutedata
+                    kind: OFFICIAL
         ListResultsResponse:
             type: object
             properties:
@@ -437,6 +450,7 @@ components:
                         owner: 2
                         version: 3
                         mode: ACTIVE
+                        ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                         xsdRule:
                             message: File does not match its XSD.
                             schemas:
@@ -601,6 +615,7 @@ components:
                     owner: 2
                     version: 3
                     mode: ACTIVE
+                    ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     xsdRule:
                         message: File does not match its XSD.
                         schemas:
@@ -741,7 +756,9 @@ components:
                 id:
                     example: 1
                     type: integer
-                    description: The database id of the validation rule.
+                    description: |-
+                        The database id of this version of the validation rule: every version has its own. Use
+                         `rule_uuid` to identify the rule across its versions.
                     format: int32
                 defaultSeverity:
                     example: ERROR
@@ -783,7 +800,7 @@ components:
                     type: integer
                     description: |-
                         The version of the validation rule this message carries, numbered from 1. The rule keeps its
-                         `id` across versions; every change to its content is a new version. Unset (0) when the
+                         `rule_uuid` across versions; every change to its content is a new version. Unset (0) when the
                          producer doesn't version its rules.
                     format: int32
                 mode:
@@ -798,6 +815,13 @@ components:
                         How this version is run. `ACTIVE` (or unset) for the live version; `SHADOW` for a version
                          that is only being observed, whose results must not count towards any verdict or score.
                     format: enum
+                ruleUuid:
+                    readOnly: true
+                    example: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    type: string
+                    description: |-
+                        The id of the validation rule, a UUID v7 shared by all its versions: `(rule_uuid, version)`
+                         identifies one version. Empty when the producer doesn't set it.
                 xsdRule:
                     allOf:
                       - $ref: '#/components/schemas/XsdRule'
@@ -828,6 +852,7 @@ components:
                 owner: 2
                 version: 3
                 mode: ACTIVE
+                ruleUuid: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                 xsdRule:
                     message: File does not match its XSD.
                     schemas:

@@ -174,7 +174,8 @@ message ListAreaScoresRequest {
 
 // Response for ListAreaScores.
 message ListAreaScoresResponse {
-  // The score of each area with at least one rule that ran in the job, ordered by area id.
+  // The scores of each area with at least one rule that ran in the job: one OFFICIAL and one
+  // UNOFFICIAL each, ordered by area id and then kind.
   repeated AreaScore items = 1;
 }
 
@@ -228,4 +229,22 @@ message AreaScore {
       example: {yaml: "\"Rutedata\""}
     }
   ];
+  // Which of the area's two scores this is.
+  AreaScoreKind kind = 12 [
+    (google.api.field_behavior) = REQUIRED,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"OFFICIAL\""}
+    }
+  ];
+}
+
+// Which rule results an area score counts.
+enum AreaScoreKind {
+  // Unspecified kind. Never set by zagar.
+  AREA_SCORE_KIND_UNSPECIFIED = 0;
+  // Counts only the results of ACTIVE rules: the area's score.
+  OFFICIAL = 1;
+  // Counts each rule's SHADOW result where it has one, and its ACTIVE result otherwise, including
+  // rules with only a shadow version: how the area would score if its shadowed versions went live.
+  UNOFFICIAL = 2;
 }
