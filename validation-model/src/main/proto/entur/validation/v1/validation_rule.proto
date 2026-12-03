@@ -107,32 +107,27 @@ message ValidationRule {
       example: {yaml: "\"ACTIVE\""}
     }
   ];
-  // Every transition of this version, oldest first, starting with its CREATE.
-  repeated AuditEntry audit_log = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // Every status change of this version, oldest first, starting with its creation as a DRAFT. Who
+  // activated it is the latest entry to ACTIVE.
+  repeated TransitionEntry transition_log = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
   // The approvals of this version in its current review, oldest first. Empty when it has not been
   // reviewed, and emptied again when it goes back to DRAFT.
   repeated ApprovalEntry approval_log = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
-  // Who made this version ACTIVE, from SHADOW or from an approved IN_REVIEW, and when. Unset if it
-  // has never been ACTIVE.
-  ActivationEntry activation = 16 [(google.api.field_behavior) = OUTPUT_ONLY];
 
-  // An entry in the audit log: one transition of the version, e.g. who created it, sent it to
-  // review or approved it.
-  message AuditEntry {
-    // What was done.
-    VersionTransition transition = 1;
-    // The status the version had before. VERSION_STATUS_UNSPECIFIED for CREATE.
-    VersionStatus from_status = 2;
-    // The status the version had after. The same as `from_status` for APPROVE, which leaves a
-    // version IN_REVIEW.
-    VersionStatus to_status = 3;
+  // An entry in the transition log: one change of the version's status, e.g. who created it, sent
+  // it to review or activated it.
+  message TransitionEntry {
+    // The status the version had before. VERSION_STATUS_UNSPECIFIED for its creation.
+    VersionStatus from_status = 1;
+    // The status the version had after.
+    VersionStatus to_status = 2;
     // The time of the transition.
-    google.protobuf.Timestamp transition_time = 4;
-    // The id of who made the transition. For REPLACE, whoever activated the version that
-    // replaced this one.
-    string user_id = 5;
+    google.protobuf.Timestamp transition_time = 3;
+    // The id of who made the transition. When the activation of another version deprecated this
+    // one, whoever activated that version.
+    string user_id = 4;
     // The name of who made the transition, as it was when they did.
-    string user_name = 6;
+    string user_name = 5;
   }
 
   // An entry in the approval log.
@@ -142,16 +137,6 @@ message ValidationRule {
     // The id of the approver.
     string user_id = 2;
     // The name of the approver, as it was when they approved.
-    string user_name = 3;
-  }
-
-  // The activation of a version.
-  message ActivationEntry {
-    // The time of the activation.
-    google.protobuf.Timestamp activation_time = 1;
-    // The id of who activated it.
-    string user_id = 2;
-    // The name of who activated it, as it was when they did.
     string user_name = 3;
   }
 }

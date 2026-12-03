@@ -58,19 +58,19 @@ enum ValidationDataMode {
 }
 
 // Where a version of a validation rule is in its lifecycle. A rule has at most one ACTIVE
-// version. The transitions between them (see VersionTransition):
+// version. The transitions between them, each recorded in the version's `transition_log`:
 //
 //            DRAFT <-------------------------------+
 //            |   ^                                 |
 //      start |   | abort shadow                    | abort review,
 //     shadow v   |                                 | request changes
-//            SHADOW --------- submit ---------> IN_REVIEW  (approve keeps it IN_REVIEW)
+//            SHADOW --------- submit ---------> IN_REVIEW  (approvals: `approval_log`)
 //              |                                   |
 //     activate |                                   | activate, once approved
 //              v                                   |
 //            ACTIVE <------------------------------+
 //              |
-//              | deprecate, or replace (another version activated)
+//              | deprecate, or another version activated
 //              v
 //          DEPRECATED
 enum VersionStatus {
@@ -86,31 +86,4 @@ enum VersionStatus {
   ACTIVE = 4;
   // A former ACTIVE version: replaced by a newer one, or deprecated on its own to retire the rule.
   DEPRECATED = 5;
-}
-
-// Something done to a version of a validation rule, as recorded in its audit log. See VersionStatus
-// for the transitions between statuses.
-enum VersionTransition {
-  // Unspecified transition. Never set by kittum.
-  VERSION_TRANSITION_UNSPECIFIED = 0;
-  // Created the version, as a DRAFT.
-  CREATE = 1;
-  // DRAFT to SHADOW.
-  START_SHADOW = 2;
-  // SHADOW back to DRAFT.
-  ABORT_SHADOW = 3;
-  // SHADOW to IN_REVIEW.
-  SUBMIT = 4;
-  // IN_REVIEW back to DRAFT, by the version's author.
-  ABORT_REVIEW = 5;
-  // IN_REVIEW back to DRAFT, by someone other than its author.
-  REQUEST_CHANGES = 6;
-  // Approved an IN_REVIEW version, which stays IN_REVIEW. Never by its author.
-  APPROVE = 7;
-  // SHADOW, or an approved IN_REVIEW, to ACTIVE.
-  ACTIVATE = 8;
-  // ACTIVE to DEPRECATED on its own, retiring the rule.
-  DEPRECATE = 9;
-  // ACTIVE to DEPRECATED because another version of the rule was activated.
-  REPLACE = 10;
 }

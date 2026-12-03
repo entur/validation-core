@@ -861,13 +861,14 @@ components:
                     type: string
                     description: Where this version is in its lifecycle.
                     format: enum
-                auditLog:
+                transitionLog:
                     readOnly: true
                     type: array
                     items:
-                        $ref: '#/components/schemas/ValidationRule_AuditEntry'
-                    description: Every transition of this version, oldest first, starting
-                        with its CREATE.
+                        $ref: '#/components/schemas/ValidationRule_TransitionEntry'
+                    description: |-
+                        Every status change of this version, oldest first, starting with its creation as a DRAFT. Who
+                         activated it is the latest entry to ACTIVE.
                 approvalLog:
                     readOnly: true
                     type: array
@@ -876,13 +877,6 @@ components:
                     description: |-
                         The approvals of this version in its current review, oldest first. Empty when it has not been
                          reviewed, and emptied again when it goes back to DRAFT.
-                activation:
-                    readOnly: true
-                    allOf:
-                      - $ref: '#/components/schemas/ValidationRule_ActivationEntry'
-                    description: |-
-                        Who made this version ACTIVE, from SHADOW or from an approved IN_REVIEW, and when. Unset if it
-                         has never been ACTIVE.
             description: A single version of a validation rule, scoped to one or more
                 Areas.
             example:
@@ -902,21 +896,6 @@ components:
                     fileFilter: .*\.xml
                 updatedAt: '2026-01-01T00:00:00Z'
                 status: ACTIVE
-        ValidationRule_ActivationEntry:
-            type: object
-            properties:
-                activationTime:
-                    type: string
-                    description: The time of the activation.
-                    format: date-time
-                userId:
-                    type: string
-                    description: The id of who activated it.
-                userName:
-                    type: string
-                    description: The name of who activated it, as it was when they
-                        did.
-            description: The activation of a version.
         ValidationRule_ApprovalEntry:
             type: object
             properties:
@@ -931,25 +910,9 @@ components:
                     type: string
                     description: The name of the approver, as it was when they approved.
             description: An entry in the approval log.
-        ValidationRule_AuditEntry:
+        ValidationRule_TransitionEntry:
             type: object
             properties:
-                transition:
-                    enum:
-                      - VERSION_TRANSITION_UNSPECIFIED
-                      - CREATE
-                      - START_SHADOW
-                      - ABORT_SHADOW
-                      - SUBMIT
-                      - ABORT_REVIEW
-                      - REQUEST_CHANGES
-                      - APPROVE
-                      - ACTIVATE
-                      - DEPRECATE
-                      - REPLACE
-                    type: string
-                    description: What was done.
-                    format: enum
                 fromStatus:
                     enum:
                       - VERSION_STATUS_UNSPECIFIED
@@ -960,7 +923,7 @@ components:
                       - DEPRECATED
                     type: string
                     description: The status the version had before. VERSION_STATUS_UNSPECIFIED
-                        for CREATE.
+                        for its creation.
                     format: enum
                 toStatus:
                     enum:
@@ -971,9 +934,7 @@ components:
                       - ACTIVE
                       - DEPRECATED
                     type: string
-                    description: |-
-                        The status the version had after. The same as `from_status` for APPROVE, which leaves a
-                         version IN_REVIEW.
+                    description: The status the version had after.
                     format: enum
                 transitionTime:
                     type: string
@@ -982,15 +943,15 @@ components:
                 userId:
                     type: string
                     description: |-
-                        The id of who made the transition. For REPLACE, whoever activated the version that
-                         replaced this one.
+                        The id of who made the transition. When the activation of another version deprecated this
+                         one, whoever activated that version.
                 userName:
                     type: string
                     description: The name of who made the transition, as it was when
                         they did.
             description: |-
-                An entry in the audit log: one transition of the version, e.g. who created it, sent it to
-                 review or approved it.
+                An entry in the transition log: one change of the version's status, e.g. who created it, sent
+                 it to review or activated it.
         XPathRule:
             required:
               - message
