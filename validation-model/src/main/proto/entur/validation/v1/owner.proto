@@ -26,6 +26,11 @@ message Owner {
       example: {yaml: "\"team-validering\""}
     }
   ];
+  // The name of the Permission Store capability whose holders belong to this owner, for example
+  // "validation-rule-owner-product". Unique across owners; empty when no capability is connected.
+  string capability = 3 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "\"validation-rule-owner-product\""}
+  }];
   // The timestamp the owner was last updated. Always populated by the server; a value set by
   // the client is ignored, not an error.
   google.protobuf.Timestamp updated_at = 100 [
