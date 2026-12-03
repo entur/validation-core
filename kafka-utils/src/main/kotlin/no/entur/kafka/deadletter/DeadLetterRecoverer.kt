@@ -13,7 +13,6 @@ import no.entur.validation.proto.v1.DeadLetterKt.record
 import no.entur.validation.proto.v1.deadLetter
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.apache.kafka.clients.producer.ProducerRecord
-import org.apache.kafka.common.record.RecordBatch
 import org.springframework.kafka.KafkaException
 import org.springframework.kafka.core.KafkaOperations
 import org.springframework.kafka.listener.ConsumerRecordRecoverer
@@ -97,7 +96,7 @@ class DeadLetterRecoverer(
                 topic = record.topic()
                 partition = record.partition()
                 offset = record.offset()
-                if (record.timestamp() != RecordBatch.NO_TIMESTAMP) {
+                if (record.timestamp() != ConsumerRecord.NO_TIMESTAMP) {
                     timestamp = Instant.ofEpochMilli(record.timestamp()).toProtoTimestamp()
                 }
                 record.key()?.let { key = it.toString() }
