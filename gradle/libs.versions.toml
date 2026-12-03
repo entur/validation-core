@@ -11,7 +11,7 @@ kotlinxCoroutines = "1.11.0"
 ktlintPlugin = "14.2.0"
 ktlint = "1.8.0"
 # Only api-utils needs this. Kept aligned with the catalogs of the team-validering services that use it.
-oidcAuthResourceServer = "3.0.5"
+oidcAuthResourceServer = "3.1.0"
 # Only kafka-utils needs this (compileOnly). Kept aligned with the Confluent serdes its consumers
 # use. NOT 8.4.0: its classes call org.apache.kafka.common.utils.internals.ByteUtils, which
 # doesn't exist in kafka-clients 4.2.2.
