@@ -2,7 +2,6 @@ package no.entur.exposed.paging
 
 import com.google.protobuf.Descriptors.FieldDescriptor
 import com.google.protobuf.Message
-import no.entur.exposed.postgres.enumLabelsFor
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.eq
@@ -22,7 +21,6 @@ class FilterableBoolProperty<T : Message> internal constructor(
         }
     }
 
-    /** The leaf field's proto enum's own declared values, the only ones [equalCondition] accepts. */
     private val allowedValues: Set<String> = setOf("true", "false")
 
     override fun equalCondition(value: String): Op<Boolean> {

@@ -1,6 +1,6 @@
 package no.entur.exposed.paging
 
-import com.google.protobuf.Descriptors
+import com.google.protobuf.Descriptors.FieldDescriptor
 import com.google.protobuf.Message
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.Op
@@ -12,17 +12,16 @@ import org.jetbrains.exposed.v1.core.isNull
  * literal values `"true"`, `"false"` and `"null"`.
  */
 class FilterableNullableBoolProperty<T : Message> internal constructor(
-    path: List<Descriptors.FieldDescriptor>,
+    path: List<FieldDescriptor>,
     /** The column to filter by equality. */
     private val column: Column<Boolean?>,
 ) : FilterableProperty<T>(path) {
     init {
-        require(descriptor.javaType == Descriptors.FieldDescriptor.JavaType.BOOLEAN) {
+        require(descriptor.javaType == FieldDescriptor.JavaType.BOOLEAN) {
             "'$name' is not a bool field, so it can't be filtered on as one"
         }
     }
 
-    /** The leaf field's proto enum's own declared values, the only ones [equalCondition] accepts. */
     private val allowedValues: Set<String> = setOf("true", "false", "null")
 
     override fun equalCondition(value: String): Op<Boolean> {
