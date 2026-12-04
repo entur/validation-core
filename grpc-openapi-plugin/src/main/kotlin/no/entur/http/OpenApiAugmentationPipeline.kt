@@ -4,6 +4,7 @@ import com.google.protobuf.DescriptorProtos
 import no.entur.http.augmenters.OpenApiExampleAugmenter
 import no.entur.http.augmenters.OpenApiFailureAugmenter
 import no.entur.http.augmenters.OpenApiMetaPathAugmenter
+import no.entur.http.augmenters.OpenApiOperationIdAugmenter
 import no.entur.http.augmenters.OpenApiQueryParameterAugmenter
 
 /** Runs the augmenters in order over one parse of gnostic's openapi.yaml; each mutates it in place. */
@@ -23,6 +24,7 @@ class OpenApiAugmentationPipeline {
         OpenApiExampleAugmenter().augment(files, registry, spec, ownFiles)
         OpenApiQueryParameterAugmenter().augment(files, registry, spec)
         OpenApiMetaPathAugmenter().augment(spec)
+        OpenApiOperationIdAugmenter().augment(spec)
 
         return buildString {
             append("# Generated with protoc-gen-openapi and OpenApiAugmentationPipeline\n")
