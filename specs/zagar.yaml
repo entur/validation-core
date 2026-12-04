@@ -153,8 +153,8 @@ paths:
                  capped by the area's worst finding: 0 for CRITICAL, at most 59 for ERROR and at most 89 for
                  WARNING. No findings, or only INFO ones, scores 100.
 
-                 Empty until every stage of the job is complete and the job has been scored. A dry run is
-                 never scored.
+                 Empty until every stage of the job is complete and the job has been scored. A job where any
+                 stage ran only specific rules is never scored, since it did not run every rule of its areas.
             operationId: ValidationJobService_ListAreaScores
             parameters:
               - name: validationJob
@@ -319,12 +319,15 @@ components:
                     enum:
                       - AREA_SCORE_KIND_UNSPECIFIED
                       - OFFICIAL
-                      - UNOFFICIAL
+                      - SHADOW
+                      - DRY_RUN
+                      - DRY_RUN_SHADOW
                     type: string
                     description: |-
-                        Which of the area's scores this is. OFFICIAL counts only the results of ACTIVE rules.
-                         UNOFFICIAL counts each rule's SHADOW result in place of its ACTIVE one where it has both, plus
-                         rules with only a shadow version: how the area would score if its shadowed versions went live.
+                        Which of the area's scores this is. OFFICIAL counts only the results of ACTIVE rules. SHADOW
+                         counts each rule's SHADOW result in place of its ACTIVE one where it has both, plus rules with
+                         only a shadow version: how the area would score if its shadowed versions went live. DRY_RUN and
+                         DRY_RUN_SHADOW are the same for a dry run, whose scores are never the area's official score.
                     format: enum
             description: How well one area scored in a validation job.
             example:
@@ -425,8 +428,9 @@ components:
                         $ref: '#/components/schemas/AreaScore'
                     description: |-
                         The scores of each area with at least one rule that ran in the job, ordered by area id and then
-                         kind: an OFFICIAL score for each area with an ACTIVE result, and an UNOFFICIAL one only for an
-                         area where a SHADOW version of at least one of its rules ran.
+                         kind: for a job that is not a dry run, an OFFICIAL score for each area with an ACTIVE result and
+                         a SHADOW one only for an area where a SHADOW version of at least one of its rules ran; for a dry
+                         run, DRY_RUN and DRY_RUN_SHADOW in their place.
             description: Response for ListAreaScores.
             example:
                 items:
