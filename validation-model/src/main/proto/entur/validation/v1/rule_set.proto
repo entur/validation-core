@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package entur.validation.v1;
 
+import "entur/validation/v1/enum.proto";
 import "entur/validation/v1/validation_rule.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/api/field_behavior.proto";
@@ -59,6 +60,11 @@ message RuleSet {
       example: {yaml: "2"}
     }
   ];
+  // Who besides the owner may read the rule set and its rules, always read-only. PRIVATE when left
+  // out on create. Only the owner and callers with the org-wide capability may change it.
+  RuleSetVisibility visibility = 7 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "\"PRIVATE\""}
+  }];
   // The timestamp the rule set was last updated. Always populated by the server; a value set by
   // the client is ignored, not an error.
   google.protobuf.Timestamp updated_at = 100 [
