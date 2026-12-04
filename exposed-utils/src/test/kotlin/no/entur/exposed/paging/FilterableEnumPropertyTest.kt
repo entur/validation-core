@@ -11,7 +11,7 @@ internal class FilterableEnumPropertyTest {
     fun `a non-enum field is rejected, not silently accepted`() {
         val exception =
             assertThrows(IllegalArgumentException::class.java) {
-                FilterableProperties.builder<Widget>(Widget.getDescriptor()).field("name", WidgetTable.name)
+                FilterableProperties.builder<Widget>(Widget.getDescriptor()).enumField("name", WidgetTable.name)
             }
 
         assertTrue(exception.message!!.contains("enum"))
@@ -35,7 +35,7 @@ internal class FilterableEnumPropertyTest {
 
         val exception =
             assertThrows(IllegalArgumentException::class.java) {
-                builder.field("name.whatever", WidgetTable.status)
+                builder.enumField("name.whatever", WidgetTable.status)
             }
 
         assertTrue(exception.message!!.contains("name"))
@@ -43,7 +43,7 @@ internal class FilterableEnumPropertyTest {
 
     @Test
     fun `an unknown field is rejected`() {
-        val properties = FilterableProperties.builder<Widget>(Widget.getDescriptor()).field("status", WidgetTable.status).build()
+        val properties = FilterableProperties.builder<Widget>(Widget.getDescriptor()).enumField("status", WidgetTable.status).build()
 
         val exception = assertThrows(IllegalArgumentException::class.java) { properties.byName("bogus") }
 
@@ -52,7 +52,7 @@ internal class FilterableEnumPropertyTest {
 
     @Test
     fun `a top-level enum field's filter name is just its own json name`() {
-        val properties = FilterableProperties.builder<Widget>(Widget.getDescriptor()).field("status", WidgetTable.status).build()
+        val properties = FilterableProperties.builder<Widget>(Widget.getDescriptor()).enumField("status", WidgetTable.status).build()
 
         assertEquals("status", properties.byName("status").name)
     }
@@ -62,7 +62,7 @@ internal class FilterableEnumPropertyTest {
         val properties =
             FilterableProperties
                 .builder<Widget>(Widget.getDescriptor())
-                .field("stats.nested_status", WidgetTable.statsNestedStatus)
+                .enumField("stats.nested_status", WidgetTable.statsNestedStatus)
                 .build()
 
         assertEquals("stats.nestedStatus", properties.byName("stats.nestedStatus").name)
@@ -74,7 +74,7 @@ internal class FilterableEnumPropertyTest {
             FilterableProperties
                 .builder<Widget>(
                     Widget.getDescriptor(),
-                ).field("status", WidgetTable.status)
+                ).enumField("status", WidgetTable.status)
                 .build()
                 .byName("status")
 
@@ -88,7 +88,7 @@ internal class FilterableEnumPropertyTest {
             FilterableProperties
                 .builder<Widget>(
                     Widget.getDescriptor(),
-                ).field("status", WidgetTable.status)
+                ).enumField("status", WidgetTable.status)
                 .build()
                 .byName("status")
 
@@ -103,7 +103,7 @@ internal class FilterableEnumPropertyTest {
             FilterableProperties
                 .builder<Widget>(
                     Widget.getDescriptor(),
-                ).field("status", WidgetTable.status)
+                ).enumField("status", WidgetTable.status)
                 .build()
                 .byName("status")
 

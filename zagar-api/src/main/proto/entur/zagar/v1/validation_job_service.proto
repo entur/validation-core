@@ -92,15 +92,17 @@ message ListValidationJobsRequest {
   // statistics.firstProgressReceivedAt, statistics.isComplete, statistics.totalRules,
   // statistics.completedRules, statistics.skippedRules, statistics.overallSuccess,
   // statistics.worstSeverity, validationJob. The middle two are unset until the first finding is
-  // recorded - sorting by either always places a job without one yet last, regardless of
-  // direction. validationJob is always implicitly appended as a final tie-break regardless of
-  // whether it's named explicitly.
+  // recorded - sorting by either always places a job without one yet last.
   string order_by = 3 [(gnostic.openapi.v3.property) = {
     example: {yaml: "\"statistics.lastProgressReceivedAt desc\""}
   }];
-  // Only return jobs whose overall `statistics.is_complete` matches this value. Unset returns
-  // both completed and still-running jobs.
-  optional bool is_complete = 4;
+  // A boolean filter expression restricted to a subset of https://google.aip.dev/160: the `=`
+  // comparator (equality), the `AND`/`OR` logical operators, and parenthesized grouping. Field names
+  // are camelCase, not the proto's own snake_case field names. Supported fields: isDryRun,
+  // statistics.isComplete, statistics.overallSuccess, statistics.worstSeverity (enum equality).
+  string filter = 4 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "\"statistics.isComplete = true AND statistics.worstSeverity = ERROR\""}
+  }];
 }
 
 // Response for ListValidationJobs.

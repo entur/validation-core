@@ -42,16 +42,34 @@ class FilterableProperties<T : Message> internal constructor(
         private val fields = mutableListOf<Filterable<T>>()
 
         /** An enum-typed field's column, equality-filterable against its proto enum's own declared values. */
-        fun field(
+        fun enumField(
             name: String,
             column: Column<String>,
         ): Builder<T> = apply { fields += FilterableEnumProperty(pathNamed(name), column) }
+
+        /** An `optional` enum-typed field's column - see [FilterableNullableEnumProperty]. */
+        fun nullableEnumField(
+            name: String,
+            column: Column<String?>,
+        ): Builder<T> = apply { fields += FilterableNullableEnumProperty(pathNamed(name), column) }
 
         /** A string-typed field's column, equality-filterable against any value - see [FilterableStringProperty]. */
         fun stringField(
             name: String,
             column: Column<String>,
         ): Builder<T> = apply { fields += FilterableStringProperty(pathNamed(name), column) }
+
+        /** A `bool`-typed field's column, equality-filterable against `true`/`false` - see [FilterableBoolProperty]. */
+        fun boolField(
+            name: String,
+            column: Column<Boolean>,
+        ): Builder<T> = apply { fields += FilterableBoolProperty(pathNamed(name), column) }
+
+        /** An `optional bool`-typed field's column - see [FilterableNullableBoolProperty]. */
+        fun nullableBoolField(
+            name: String,
+            column: Column<Boolean?>,
+        ): Builder<T> = apply { fields += FilterableNullableBoolProperty(pathNamed(name), column) }
 
         /**
          * A `oneof`'s own case, stored as [column] - see [SortableProperties.Builder.oneofKind]'s KDoc,

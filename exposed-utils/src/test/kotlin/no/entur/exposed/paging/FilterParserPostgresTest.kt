@@ -52,6 +52,10 @@ internal class FilterParserPostgresTest {
                         it[updatedAt] = BASE_TIMESTAMP
                         it[statsLastUpdatedAt] = BASE_TIMESTAMP
                         it[rawId] = byteArrayOf(0)
+                        it[enabled] = i % 2 == 0
+                        // Left unset (null) for every odd-indexed row, so a filter against it can be told
+                        // apart from one explicitly set to false.
+                        it[active] = if (i % 2 == 0) false else null
                     }
                 }
             }
@@ -158,6 +162,36 @@ internal class FilterParserPostgresTest {
             val names = namesMatching("name = \"active-inactive\" AND status = WIDGET_STATUS_ACTIVE")
 
             assertEquals(setOf("active-inactive"), names)
+        }
+
+    @Test
+    fun `a bool-field restriction matches only the rows with that value`() =
+        runTest {
+            val names = namesMatching("enabled = true")
+
+            assertEquals(setOf("active-active", "inactive-active"), names)
+        }
+
+    @Test
+    fun `a nullable bool-field restriction never matches a row whose value is absent`() =
+        runTest {
+            // Every row left unset (active-inactive, inactive-inactive) is absent, not false -
+            // neither "active = true" nor "active = false" should pick them up.
+            val falseNames = namesMatching("active = false")
+            val trueNames = namesMatching("active = true")
+
+            assertEquals(setOf("active-active", "inactive-active"), falseNames)
+            assertEquals(emptySet<String>(), trueNames)
+        }
+
+    @Test
+    fun `a nullable bool-field can filter by null`() =
+        runTest {
+            // Every row left unset (active-inactive, inactive-inactive) is absent, not false -
+            // neither "active = true" nor "active = false" should pick them up.
+            val nullNames = namesMatching("active = null")
+
+            assertEquals(setOf("active-inactive", "inactive-inactive"), nullNames)
         }
 
     private suspend fun namesMatching(filter: String): Set<String> =

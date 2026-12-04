@@ -25,6 +25,10 @@ message Widget {
     Part part_variant = 9;
     Detail detail_variant = 10;
   }
+  // A non-null bool field - covers FilterableBoolProperty's support.
+  bool enabled = 11;
+  // An optional enum field - covers FilterableNullableEnumProperty's support.
+  optional WidgetStatus nullable_status = 12;
 }
 
 // Progress statistics nested inside Widget - exists only to cover a *nested* sortable field, the

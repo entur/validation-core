@@ -24,6 +24,8 @@ internal object WidgetTable : LongIdTable("widget") {
     // Defaulted, same reason as statsNestedStatus above - stores the set oneof variant's own proto
     // field name (e.g. "part_variant"), the way OneofSerialization does for a real resource.
     val variantKind = varchar("variant_kind", 32).default("part_variant")
+    val enabled = bool("enabled").default(false)
+    val nullableStatus = varchar("nullable_status", 32).nullable()
 }
 
 internal val WIDGET_SORTABLE_PROPERTIES: SortableProperties<Widget> =
@@ -42,10 +44,13 @@ internal val WIDGET_SORTABLE_PROPERTIES: SortableProperties<Widget> =
 internal val WIDGET_FILTERABLE_PROPERTIES: FilterableProperties<Widget> =
     FilterableProperties
         .builder<Widget>(Widget.getDescriptor())
-        .field("status", WidgetTable.status)
-        .field("stats.nested_status", WidgetTable.statsNestedStatus)
+        .enumField("status", WidgetTable.status)
+        .enumField("stats.nested_status", WidgetTable.statsNestedStatus)
         .oneofKind("variantKind", "variant", WidgetTable.variantKind)
         .stringField("name", WidgetTable.name)
+        .boolField("enabled", WidgetTable.enabled)
+        .nullableBoolField("active", WidgetTable.active)
+        .nullableEnumField("nullable_status", WidgetTable.nullableStatus)
         .build()
 
 /** `test.proto`'s `LineItem`: the composite-id case. */
