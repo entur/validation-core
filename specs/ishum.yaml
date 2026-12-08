@@ -63,11 +63,22 @@ paths:
               - ValidationDataService
             summary: List every distinct originator that has validation data.
             description: |-
-                List every distinct originator that has validation data.
+                List every distinct originator that has validation data, optionally restricted to those with
+                 at least one data of a given payload type.
 
-                 Unfiltered and unpaginated: the number of originators is small and bounded by the number of
-                 codespaces ishum sees, unlike the validation data itself.
+                 Unpaginated: the number of originators is small and bounded by the number of codespaces ishum
+                 sees, unlike the validation data itself.
             operationId: ValidationDataService_ListOriginators
+            parameters:
+              - name: filter
+                in: query
+                description: |-
+                    A boolean filter expression restricted to a subset of https://google.aip.dev/160: the `=`
+                     comparator (equality, case-sensitive), the `AND`/`OR` logical operators, and parenthesized
+                     grouping. Field names are camelCase, not the proto's own snake_case field names. Supported
+                     fields: payloadType. Only originators with at least one data matching the filter are returned.
+                schema:
+                    type: string
             responses:
                 '200':
                     description: OK
