@@ -61,7 +61,8 @@ paths:
         get:
             tags:
               - ValidationDataService
-            summary: List every distinct originator that has validation data.
+            summary: List every distinct originator with validation data matching
+                the request.
             description: |-
                 List every distinct originator that has validation data, optionally restricted to those with
                  at least one data of a given payload type.
@@ -86,6 +87,12 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListOriginatorsResponse'
+                '400':
+                    description: filter is malformed or names an unsupported field.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
     /validation/v1/parquet-tables:
         get:
             tags:
@@ -186,6 +193,13 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListValidationDataResponse'
+                '400':
+                    description: cursor is malformed, or order_by or filter is malformed
+                        or names an unsupported field.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
     /validation/v1/validation-data/{externalId}:
         get:
             tags:
@@ -281,8 +295,9 @@ components:
                     type: array
                     items:
                         type: string
-                    description: Every distinct originator that has validation data,
-                        sorted ascending.
+                    description: |-
+                        Every distinct originator with at least one validation data matching the request's filter
+                         (every originator with any validation data, if no filter was given), sorted ascending.
             description: Response for ListOriginators.
             example:
                 originators:

@@ -24,6 +24,10 @@ service ValidationDataService {
   rpc ListValidationData(ListValidationDataRequest) returns (ListValidationDataResponse) {
     option (google.api.http) = {get: "/validation/v1/validation-data"};
     option (gnostic.openapi.v3.operation) = {summary: "List validation data."};
+    option (entur.http.v1.failure) = {
+      code: "400"
+      description: "cursor is malformed, or order_by or filter is malformed or names an unsupported field."
+    };
   }
 
   // Get one validation data by its external id.
@@ -43,7 +47,11 @@ service ValidationDataService {
   // sees, unlike the validation data itself.
   rpc ListOriginators(ListOriginatorsRequest) returns (ListOriginatorsResponse) {
     option (google.api.http) = {get: "/validation/v1/originators"};
-    option (gnostic.openapi.v3.operation) = {summary: "List every distinct originator that has validation data."};
+    option (gnostic.openapi.v3.operation) = {summary: "List every distinct originator with validation data matching the request."};
+    option (entur.http.v1.failure) = {
+      code: "400"
+      description: "filter is malformed or names an unsupported field."
+    };
   }
 
   // Delete the TEST validation data row named external_id, along with every file stored for it.
@@ -123,7 +131,8 @@ message ListOriginatorsRequest {
 
 // Response for ListOriginators.
 message ListOriginatorsResponse {
-  // Every distinct originator that has validation data, sorted ascending.
+  // Every distinct originator with at least one validation data matching the request's filter
+  // (every originator with any validation data, if no filter was given), sorted ascending.
   repeated string originators = 1 [(gnostic.openapi.v3.property) = {
     example: {yaml: "[\"RUT\", \"SKY\"]"}
   }];
