@@ -95,8 +95,9 @@ enum RuleSetVisibility {
   RULE_SET_VISIBILITY_UNSPECIFIED = 0;
   // Only the owner, and callers with the org-wide capability, read it. The default.
   PRIVATE = 1;
-  // Also read by callers holding a Permission Store agreement for the owner's shared rule sets.
-  AGREEMENT = 2;
+  // Also read by the owners the rule set is shared with through a share agreement: a Permission Store
+  // agreement for the owner's capability, keyed by the rule set's id.
+  SHARE_AGREEMENT = 2;
   // Also read by every other owner (callers with an owner capability).
   PUBLIC = 3;
 }
