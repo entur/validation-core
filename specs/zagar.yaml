@@ -155,6 +155,9 @@ paths:
 
                  Empty until every stage of the job is complete and the job has been scored. A job where any
                  stage ran only specific rules is never scored, since it did not run every rule of its areas.
+                 A shadow rule version kittum no longer serves when the job is scored is left out of the shadow
+                 scores and listed in missing_shadow_rule_versions; an official one holds the job back until
+                 kittum serves it.
             operationId: ValidationJobService_ListAreaScores
             parameters:
               - name: validationJob
@@ -431,6 +434,16 @@ components:
                          kind: for a job that is not a dry run, an OFFICIAL score for each area with an ACTIVE result and
                          a SHADOW one only for an area where a SHADOW version of at least one of its rules ran; for a dry
                          run, DRY_RUN and DRY_RUN_SHADOW in their place.
+                missingShadowRuleVersions:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+                    description: |-
+                        The ids of shadow rule versions that ran in the job but that kittum no longer served when the
+                         job was scored, such as a version withdrawn to DRAFT and then deleted. They are left out of the
+                         SHADOW and DRY_RUN_SHADOW scores, and which areas they belonged to is no longer known. Empty when
+                         every shadow version was counted.
             description: Response for ListAreaScores.
             example:
                 items:
