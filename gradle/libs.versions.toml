@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 protobuf = "4.36.2"
 proto-google-common-protos = "2.82.0"
 # Only the hand-written modules need this stack: the Spring Boot BOM (api-utils, exposed-utils,
