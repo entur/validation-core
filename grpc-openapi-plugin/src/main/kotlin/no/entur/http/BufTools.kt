@@ -67,12 +67,12 @@ class BufTools private constructor(
             inputs.property("version", version)
             outputs.file(target)
             doLast {
-                checkLinuxX86()
-                // SHA-256 of buf-Linux-x86_64 from the release's sha256.txt. Update it when bumping buf.
-                check(version == BUF_VERSION) { "Update BUF_VERSION and BUF_SHA256 in BufTools for buf $version." }
-                val bytes = URI("https://github.com/bufbuild/buf/releases/download/v$version/buf-Linux-x86_64").toURL().readBytes()
+                val platform = linuxPlatform()
+                check(version == BUF_VERSION) { "Update BUF_VERSION and Platform's bufSha256 in BufTools for buf $version." }
+                val bytes =
+                    URI("https://github.com/bufbuild/buf/releases/download/v$version/buf-Linux-${platform.bufArch}").toURL().readBytes()
                 val actual = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-                check(actual == BUF_SHA256) { "buf checksum mismatch: expected $BUF_SHA256 but got $actual" }
+                check(actual == platform.bufSha256) { "buf checksum mismatch: expected ${platform.bufSha256} but got $actual" }
                 target.parentFile.mkdirs()
                 target.writeBytes(bytes)
                 target.setExecutable(true)
@@ -91,11 +91,11 @@ class BufTools private constructor(
             outputs.dir(include)
             doLast {
                 // Gradle verifies the artifact against Maven Central's published checksums.
-                checkLinuxX86()
+                val platform = linuxPlatform()
                 val exe =
                     root.configurations
                         .detachedConfiguration(
-                            root.dependencies.create("com.google.protobuf:protoc:$version:linux-x86_64@exe"),
+                            root.dependencies.create("com.google.protobuf:protoc:$version:${platform.protocClassifier}@exe"),
                         ).singleFile
                 target.parentFile.mkdirs()
                 exe.copyTo(target, overwrite = true)
@@ -119,17 +119,49 @@ class BufTools private constructor(
             }
         }.get()
 
+    /**
+     * A platform buf and protoc are fetched for: buf's release asset suffix, the SHA-256 of that asset from the
+     * release's sha256.txt (update both when bumping buf), and protoc's Maven classifier.
+     */
+    internal enum class Platform(
+        val osArch: Set<String>,
+        val bufArch: String,
+        val bufSha256: String,
+        val protocClassifier: String,
+    ) {
+        LINUX_X86_64(
+            setOf("amd64", "x86_64"),
+            "x86_64",
+            "8f2986298ad08f0cc1bf999b9797b7c383adf32d7edf0f73d6f1e1a701baeac1",
+            "linux-x86_64",
+        ),
+
+        // Docker's builds on Apple Silicon.
+        LINUX_AARCH64(
+            setOf("aarch64", "arm64"),
+            "aarch64",
+            "902b75267db7f4391e99b7fa0756050e5354234cc0437ef50eee9c788950c7a3",
+            "linux-aarch_64",
+        ),
+    }
+
     companion object {
         private const val FETCH_BUF = "fetchBuf"
         private const val FETCH_PROTOC = "fetchProtoc"
 
         private const val BUF_VERSION = "1.73.0"
-        private const val BUF_SHA256 = "8f2986298ad08f0cc1bf999b9797b7c383adf32d7edf0f73d6f1e1a701baeac1"
 
-        private fun checkLinuxX86() =
-            check("linux" in System.getProperty("os.name").lowercase() && System.getProperty("os.arch") in listOf("amd64", "x86_64")) {
-                "buf and protoc are only fetched for Linux x86_64; install them (mise install)."
-            }
+        /**
+         * Returns the [Platform] for [osName] and [osArch], the current JVM's by default.
+         *
+         * @throws IllegalStateException on anything but Linux x86_64 or aarch64.
+         */
+        internal fun linuxPlatform(
+            osName: String = System.getProperty("os.name"),
+            osArch: String = System.getProperty("os.arch"),
+        ): Platform =
+            Platform.entries.firstOrNull { "linux" in osName.lowercase() && osArch in it.osArch }
+                ?: error("buf and protoc are only fetched for Linux x86_64 and aarch64; install them (mise install).")
 
         /** The tools for the build rooted at [project], pinned by the `.mise.toml` in [workspace]. */
         fun of(
