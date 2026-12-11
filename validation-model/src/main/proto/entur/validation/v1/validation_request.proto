@@ -27,6 +27,10 @@ message ValidationRequest {
   // If specified, only run these rules.
   repeated int32 specific_rules = 6;
 
+  // The ids of the areas to validate against. If specified, only run the rules of these areas, directly or
+  // through their rule sets. Empty means the rules of every area run.
+  repeated int32 specific_areas = 8;
+
   // Whether the result should be considered official or not.
   bool is_dry_run = 7;
 }

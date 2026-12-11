@@ -39,6 +39,10 @@ message ValidationDelivery {
   // the stage complete with an empty overview (total = 0), so every stage of a job gets a progress.
   bool skip = 8;
 
+  // The ids of the areas to validate against, copied from the request's `specific_areas`. If specified, only run
+  // the rules of these areas, directly or through their rule sets. Empty means the rules of every area run.
+  repeated int32 specific_areas = 9;
+
   // The timestamp when this validation was requested.
   google.protobuf.Timestamp requested_at = 100;
 }
