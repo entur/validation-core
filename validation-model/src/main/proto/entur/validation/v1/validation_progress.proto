@@ -32,8 +32,8 @@ message ValidationProgress {
   // score.
   repeated RuleResult shadow_results = 7;
 
-  // The delivery's `specific_rules`, when it ran only those instead of the payload type's rules for
-  // this stage. Empty for a full run.
+  // The delivery's `specific_rules`, when it ran only those (plus the rules of `specific_areas`, if
+  // specified) instead of the payload type's rules for this stage. Empty for a full run.
   repeated int32 specific_rules = 8;
 
   // The delivery's `specific_areas`, when it ran only the rules of those areas instead of every area's. Empty
