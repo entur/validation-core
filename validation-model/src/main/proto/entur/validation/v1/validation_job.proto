@@ -3,6 +3,7 @@ syntax = "proto3";
 package entur.validation.v1;
 
 import "entur/validation/v1/enum.proto";
+import "entur/validation/v1/validation_data.proto";
 import "entur/validation/v1/validation_progress.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/protobuf/timestamp.proto";
@@ -26,6 +27,8 @@ message ValidationJob {
   bool is_dry_run = 4 [(gnostic.openapi.v3.property) = {
     example: {yaml: "false"}
   }];
+  // The data this job validated.
+  ValidationData data = 5;
 }
 
 // One stage's own progress within a validation job.

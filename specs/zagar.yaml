@@ -529,6 +529,16 @@ components:
                             firstProgressReceivedAt: '2026-01-01T00:00:00Z'
                             lastProgressReceivedAt: '2026-01-01T00:05:00Z'
                     isDryRun: false
+                    data:
+                        originator: RUT
+                        externalId: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                        importDateTime: '2026-01-01T00:00:00Z'
+                        payloadType: rutedata
+                        location:
+                            rawGcsUri: gs://norway-netex-raw-inbound/codespace=RUT/dataset.zip#1234567890123456
+                            localParquetGcsUri: gs://norway-netex-parquet/local/RUT/
+                            globalParquetGcsUri: gs://norway-netex-parquet/aggregated/RUT/
+                        mode: OFFICIAL
                 cursor: eyJpZCI6NjJ9
         Location:
             type: object
@@ -727,6 +737,78 @@ components:
                     skippedRules: 0
                     firstProgressReceivedAt: '2026-01-01T00:00:00Z'
                     lastProgressReceivedAt: '2026-01-01T00:05:00Z'
+        ValidationData:
+            required:
+              - originator
+              - payloadType
+              - mode
+            type: object
+            properties:
+                originator:
+                    example: RUT
+                    type: string
+                    description: The originator of the data, e.g. the NeTEx codespace
+                        of the data provider.
+                externalId:
+                    example: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                    type: string
+                    description: An external id that identifies this data. Unique
+                        across every originator.
+                importDateTime:
+                    example: '2026-01-01T00:00:00Z'
+                    type: string
+                    description: When the data was imported, if known.
+                    format: date-time
+                payloadType:
+                    example: rutedata
+                    type: string
+                    description: The payload type of the data.
+                location:
+                    allOf:
+                      - $ref: '#/components/schemas/ValidationData_Location'
+                    description: The location of the data.
+                mode:
+                    example: OFFICIAL
+                    enum:
+                      - VALIDATION_DATA_MODE_UNSPECIFIED
+                      - OFFICIAL
+                      - TEST
+                    type: string
+                    description: Whether this is an official delivery or non-production
+                        data uploaded for testing.
+                    format: enum
+            description: Information about the data to be validated.
+            example:
+                originator: RUT
+                externalId: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                importDateTime: '2026-01-01T00:00:00Z'
+                payloadType: rutedata
+                location:
+                    rawGcsUri: gs://norway-netex-raw-inbound/codespace=RUT/dataset.zip#1234567890123456
+                    localParquetGcsUri: gs://norway-netex-parquet/local/RUT/
+                    globalParquetGcsUri: gs://norway-netex-parquet/aggregated/RUT/
+                mode: OFFICIAL
+        ValidationData_Location:
+            type: object
+            properties:
+                rawGcsUri:
+                    example: gs://norway-netex-raw-inbound/codespace=RUT/dataset.zip#1234567890123456
+                    type: string
+                    description: A GCS uri to the raw data (XML, ZIP or a folder).
+                localParquetGcsUri:
+                    example: gs://norway-netex-parquet/local/RUT/
+                    type: string
+                    description: A GCS uri to the local parquet data (a folder).
+                globalParquetGcsUri:
+                    example: gs://norway-netex-parquet/aggregated/RUT/
+                    type: string
+                    description: A GCS uri to the global parquet data (a folder).
+            description: Various places where the data can be stored. One or more
+                must be set.
+            example:
+                rawGcsUri: gs://norway-netex-raw-inbound/codespace=RUT/dataset.zip#1234567890123456
+                localParquetGcsUri: gs://norway-netex-parquet/local/RUT/
+                globalParquetGcsUri: gs://norway-netex-parquet/aggregated/RUT/
         ValidationJob:
             type: object
             properties:
@@ -749,6 +831,10 @@ components:
                     type: boolean
                     description: Whether this job is a dry run, i.e. its result should
                         not be considered official.
+                data:
+                    allOf:
+                      - $ref: '#/components/schemas/ValidationData'
+                    description: The data this job validated.
             description: |-
                 A single validation job: the aggregated outcome of validating every stage of one delivery,
                  built up from the ValidationProgress messages received for it so far.
@@ -775,6 +861,16 @@ components:
                         firstProgressReceivedAt: '2026-01-01T00:00:00Z'
                         lastProgressReceivedAt: '2026-01-01T00:05:00Z'
                 isDryRun: false
+                data:
+                    originator: RUT
+                    externalId: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                    importDateTime: '2026-01-01T00:00:00Z'
+                    payloadType: rutedata
+                    location:
+                        rawGcsUri: gs://norway-netex-raw-inbound/codespace=RUT/dataset.zip#1234567890123456
+                        localParquetGcsUri: gs://norway-netex-parquet/local/RUT/
+                        globalParquetGcsUri: gs://norway-netex-parquet/aggregated/RUT/
+                    mode: OFFICIAL
         ValidationRule:
             required:
               - defaultSeverity
