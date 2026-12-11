@@ -28,7 +28,8 @@ message ValidationRequest {
   repeated int32 specific_rules = 6;
 
   // The ids of the areas to validate against. If specified, only run the rules of these areas, directly or
-  // through their rule sets. Empty means the rules of every area run.
+  // through their rule sets. If `specific_rules` is also specified, both run: the union of the two. Empty
+  // means the rules of every area run, unless `specific_rules` is specified.
   repeated int32 specific_areas = 8;
 
   // Whether the result should be considered official or not.
