@@ -36,6 +36,10 @@ message ValidationProgress {
   // this stage. Empty for a full run.
   repeated int32 specific_rules = 8;
 
+  // The delivery's `specific_areas`, when it ran only the rules of those areas instead of every area's. Empty
+  // when no areas were specified.
+  repeated int32 specific_areas = 9;
+
   // A progress bar for this validation stage. When completed + skipped = total, this stage is complete.
   // (The progress only reflects the number of rules completed or skipped, not the time it takes to run them.)
   message Overview {
