@@ -148,6 +148,37 @@ paths:
                         application/problem+json:
                             schema:
                                 $ref: '#/components/schemas/ProblemDetail'
+    /validation/v1/query/rules/batch-get:
+        post:
+            tags:
+              - ValidationQueryService
+            summary: Get several validation rules by their ids.
+            description: |-
+                Get several validation rules by their ids in one request: what a validator reads to run the rules a delivery
+                 names (`specific_rules`, the rules of `specific_areas`) instead of one request per rule. A rule that doesn't
+                 exist is left out of the response, so a caller can tell which ids are unknown. Every version can be read, a
+                 draft included, like GetValidationRule. It reads, changes nothing and may be repeated; it is a POST only so
+                 that any number of ids fit in the body instead of the URL.
+            operationId: ValidationQueryService_BatchGetValidationRules
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BatchGetValidationRulesRequest'
+                required: true
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BatchGetValidationRulesResponse'
+                '400':
+                    description: No id is given.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
     /validation/v1/query/rules/{id}:
         get:
             tags:
@@ -180,37 +211,6 @@ paths:
                 '404':
                     description: No validation rule exists with the given id, including
                         zero or a negative id.
-                    content:
-                        application/problem+json:
-                            schema:
-                                $ref: '#/components/schemas/ProblemDetail'
-    /validation/v1/query/rules:batchGet:
-        post:
-            tags:
-              - ValidationQueryService
-            summary: Get several validation rules by their ids.
-            description: |-
-                Get several validation rules by their ids in one request: what a validator reads to run the rules a delivery
-                 names (`specific_rules`, the rules of `specific_areas`) instead of one request per rule. A rule that doesn't
-                 exist is left out of the response, so a caller can tell which ids are unknown. Every version can be read, a
-                 draft included, like GetValidationRule. It reads, changes nothing and may be repeated; it is a POST only so
-                 that any number of ids fit in the body instead of the URL.
-            operationId: ValidationQueryService_BatchGetValidationRules
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/BatchGetValidationRulesRequest'
-                required: true
-            responses:
-                '200':
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/BatchGetValidationRulesResponse'
-                '400':
-                    description: No id is given.
                     content:
                         application/problem+json:
                             schema:

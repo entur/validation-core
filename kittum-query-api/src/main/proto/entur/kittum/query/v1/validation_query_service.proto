@@ -57,7 +57,7 @@ service ValidationQueryService {
   // that any number of ids fit in the body instead of the URL.
   rpc BatchGetValidationRules(BatchGetValidationRulesRequest) returns (BatchGetValidationRulesResponse) {
     option (google.api.http) = {
-      post: "/validation/v1/query/rules:batchGet"
+      post: "/validation/v1/query/rules/batch-get"
       body: "*"
     };
     option (gnostic.openapi.v3.operation) = {summary: "Get several validation rules by their ids."};
