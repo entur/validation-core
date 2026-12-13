@@ -3,6 +3,7 @@ syntax = "proto3";
 package entur.validation.v1;
 
 import "entur/validation/v1/enum.proto";
+import "entur/validation/v1/specific_area.proto";
 import "entur/validation/v1/validation_rule.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -36,9 +37,10 @@ message ValidationProgress {
   // specified) instead of the payload type's rules for this stage. Empty for a full run.
   repeated int32 specific_rules = 8;
 
-  // The delivery's `specific_areas`, when it ran only the rules of those areas instead of every area's. Empty
-  // when no areas were specified.
-  repeated int32 specific_areas = 9;
+  // The delivery's `specific_areas`, unchanged: the areas the validation was requested for, with the rules each
+  // included when it was requested, so a consumer can tell which rules belong to which area, e.g. to score each
+  // area. Empty means the rules of every area ran, unless `specific_rules` was specified.
+  repeated SpecificArea specific_areas = 9;
 
   // The external id of the delivery's (ValidationData) external_id.
   string validation_data_external_id = 10;

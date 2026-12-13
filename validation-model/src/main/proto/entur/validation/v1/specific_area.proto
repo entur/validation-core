@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package entur.validation.v1;
+
+option go_package = "github.com/entur/validation-core/gen/entur/validation/v1;validationv1";
+option java_multiple_files = true;
+option java_package = "no.entur.validation.proto.v1";
+
+// An area a validation was requested for, with the rules the area included when it was requested: the rules run, and
+// a consumer can tell which rules belong to which area, e.g. to score each area, however the area changes afterwards.
+message SpecificArea {
+  // The id of the area (`Area.id`).
+  int32 area_id = 1;
+
+  // The ids of the rule versions the area included when the validation was requested, directly or through its
+  // rule sets (`ValidationRule.id`, one per version).
+  repeated int32 rule_ids = 2;
+}
