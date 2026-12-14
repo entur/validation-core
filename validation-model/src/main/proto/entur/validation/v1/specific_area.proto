@@ -8,10 +8,9 @@ option go_package = "github.com/entur/validation-core/gen/entur/validation/v1;va
 option java_multiple_files = true;
 option java_package = "no.entur.validation.proto.v1";
 
-// An area a validation was requested for, with the rules the area included when it was requested: the rules run, and
-// a consumer can tell which rules belong to which area, e.g. to score each area, however the area changes afterwards.
+// An area a validation was requested for, with the rules the area included when it was requested.
 message SpecificArea {
-  // The id of the area (`Area.area_id`), a UUID: the area is identified by it, not by its database id.
+  // The id of the area (`Area.area_id`), a UUID: the area is identified by it.
   string area_id = 1;
 
   // The rule versions the area included when the validation was requested, directly or through its rule sets, one
