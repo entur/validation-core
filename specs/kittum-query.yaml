@@ -152,13 +152,13 @@ paths:
         post:
             tags:
               - ValidationQueryService
-            summary: Get several validation rules by their ids.
+            summary: Get several validation rules by their rule ids and versions.
             description: |-
-                Get several validation rules by their ids in one request: what a validator reads to run the rules a delivery
+                Get several validation rules by their rule ids and versions in one request: what a validator reads to run the rules a delivery
                  names (`specific_rules`, the rules of `specific_areas`) instead of one request per rule. A rule that doesn't
-                 exist is left out of the response, so a caller can tell which ids are unknown. Every version can be read, a
+                 exist is left out of the response, so a caller can tell which are unknown. Every version can be read, a
                  draft included, like GetValidationRule. It reads, changes nothing and may be repeated; it is a POST only so
-                 that any number of ids fit in the body instead of the URL.
+                 that any number of rules fit in the body instead of the URL.
             operationId: ValidationQueryService_BatchGetValidationRules
             requestBody:
                 content:
@@ -174,7 +174,7 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/BatchGetValidationRulesResponse'
                 '400':
-                    description: No id is given.
+                    description: No rule is given.
                     content:
                         application/problem+json:
                             schema:
@@ -233,26 +233,25 @@ components:
             description: An area a validation rule is scoped to.
         BatchGetValidationRulesRequest:
             required:
-              - ids
+              - rules
             type: object
             properties:
-                ids:
+                rules:
                     example:
-                      - 1
-                      - 2
+                      - ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                        version: 3
                     minItems: 1
                     type: array
                     items:
-                        type: integer
-                        format: int32
+                        $ref: '#/components/schemas/SpecificRule'
                     description: |-
-                        The database ids of the validation rule versions to look up (`ValidationRule.id`). At least one. A repeated id is
-                         answered once.
+                        The validation rule versions to look up, each by its rule id and version, as a delivery's `specific_rules` and
+                         the `rules` of its `specific_areas` name them. At least one. A repeated version is answered once.
             description: Request for BatchGetValidationRules.
             example:
-                ids:
-                  - 1
-                  - 2
+                rules:
+                  - ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    version: 3
         BatchGetValidationRulesResponse:
             type: object
             properties:
@@ -270,7 +269,8 @@ components:
                     items:
                         $ref: '#/components/schemas/ValidationRule'
                     description: The requested validation rule versions that exist,
-                        in no particular order. An id with no version is left out.
+                        in no particular order. A rule version that doesn't exist
+                        is left out.
             description: Response for BatchGetValidationRules.
             example:
                 validationRules:
@@ -437,6 +437,19 @@ components:
                         The areas the rule is scoped to, directly or through a rule set. Empty when the rule is in no
                          area.
             description: The areas one validation rule is scoped to.
+        SpecificRule:
+            type: object
+            properties:
+                ruleId:
+                    type: string
+                    description: The id of the rule, shared by all its versions.
+                version:
+                    type: integer
+                    description: 'The version of the rule: 1 for its first version,
+                        one higher for each after it.'
+                    format: int32
+            description: One version of a validation rule, named by the rule and its
+                version instead of by the database id of the version
         SqlRule:
             required:
               - message

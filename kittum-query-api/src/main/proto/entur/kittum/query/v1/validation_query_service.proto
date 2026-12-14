@@ -4,6 +4,7 @@ package entur.kittum.query.v1;
 
 import "entur/http/v1/failure.proto";
 import "entur/validation/v1/enum.proto";
+import "entur/validation/v1/specific_rule.proto";
 import "entur/validation/v1/validation_rule.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/api/annotations.proto";
@@ -50,20 +51,19 @@ service ValidationQueryService {
     };
   }
 
-  // Get several validation rules by their ids in one request: what a validator reads to run the rules a delivery
+  // Get several validation rules by their rule ids and versions in one request: what a validator reads to run the rules a delivery
   // names (`specific_rules`, the rules of `specific_areas`) instead of one request per rule. A rule that doesn't
-  // exist is left out of the response, so a caller can tell which ids are unknown. Every version can be read, a
-  // draft included, like GetValidationRule. It reads, changes nothing and may be repeated; it is a POST only so
-  // that any number of ids fit in the body instead of the URL.
+  // exist is left out of the response, so a caller can tell which are unknown. Every version can be read, a
+  // draft included, like GetValidationRule.
   rpc BatchGetValidationRules(BatchGetValidationRulesRequest) returns (BatchGetValidationRulesResponse) {
     option (google.api.http) = {
       post: "/validation/v1/query/rules/batch-get"
       body: "*"
     };
-    option (gnostic.openapi.v3.operation) = {summary: "Get several validation rules by their ids."};
+    option (gnostic.openapi.v3.operation) = {summary: "Get several validation rules by their rule ids and versions."};
     option (entur.http.v1.failure) = {
       code: "400"
-      description: "No id is given."
+      description: "No rule is given."
     };
   }
 
@@ -94,20 +94,20 @@ message GetValidationRuleRequest {
 
 // Request for BatchGetValidationRules.
 message BatchGetValidationRulesRequest {
-  // The database ids of the validation rule versions to look up (`ValidationRule.id`). At least one. A repeated id is
-  // answered once.
-  repeated int32 ids = 1 [
+  // The validation rule versions to look up, each by its rule id and version.
+  // At least one. A repeated version is answered once.
+  repeated entur.validation.v1.SpecificRule rules = 1 [
     (google.api.field_behavior) = REQUIRED,
     (gnostic.openapi.v3.property) = {
       min_items: 1
-      example: {yaml: "[1, 2]"}
+      example: {yaml: "[{\"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3}]"}
     }
   ];
 }
 
 // Response for BatchGetValidationRules.
 message BatchGetValidationRulesResponse {
-  // The requested validation rule versions that exist, in no particular order. An id with no version is left out.
+  // The requested validation rule versions that exist, in no particular order. A rule version that doesn't exist is left out.
   repeated entur.validation.v1.ValidationRule validation_rules = 1 [(gnostic.openapi.v3.property) = {
     example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3}]"}
   }];

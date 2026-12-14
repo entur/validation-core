@@ -4,6 +4,7 @@ package entur.validation.v1;
 
 import "entur/validation/v1/enum.proto";
 import "entur/validation/v1/specific_area.proto";
+import "entur/validation/v1/specific_rule.proto";
 import "entur/validation/v1/validation_rule.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -33,9 +34,13 @@ message ValidationProgress {
   // score.
   repeated RuleResult shadow_results = 7;
 
+  // Field 8 was `repeated int32 specific_rules`, the database ids of the rule versions. A reader of the old type
+  // would take the bytes of the new one for ids, so the new field has a number of its own.
+  reserved 8;
+
   // The delivery's `specific_rules`, when it ran only those (plus the rules of `specific_areas`, if
   // specified) instead of the payload type's rules for this stage. Empty for a full run.
-  repeated int32 specific_rules = 8;
+  repeated SpecificRule specific_rules = 10;
 
   // The delivery's `specific_areas`, unchanged: the areas the validation was requested for, with the rules each
   // included when it was requested, so a consumer can tell which rules belong to which area, e.g. to score each

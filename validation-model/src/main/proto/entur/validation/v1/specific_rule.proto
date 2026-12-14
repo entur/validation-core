@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package entur.validation.v1;
+
+option go_package = "github.com/entur/validation-core/gen/entur/validation/v1;validationv1";
+option java_multiple_files = true;
+option java_package = "no.entur.validation.proto.v1";
+
+// One version of a validation rule, named by the rule and its version instead of by the database id of the version
+message SpecificRule {
+  // The id of the rule, shared by all its versions.
+  string rule_id = 1;
+
+  // The version of the rule: 1 for its first version, one higher for each after it.
+  int32 version = 2;
+}

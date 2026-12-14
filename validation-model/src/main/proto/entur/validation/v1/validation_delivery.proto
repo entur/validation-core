@@ -4,6 +4,7 @@ package entur.validation.v1;
 
 import "entur/validation/v1/enum.proto";
 import "entur/validation/v1/specific_area.proto";
+import "entur/validation/v1/specific_rule.proto";
 import "entur/validation/v1/validation_data.proto";
 import "google/protobuf/timestamp.proto";
 
@@ -29,9 +30,14 @@ message ValidationDelivery {
   // The single stage to validate. (VALIDATION_STAGE_UNSPECIFIED is invalid.)
   ValidationStage stage = 5;
 
-  // If specified, only run these rules instead of the payload type's rules for this stage, plus the rules of
-  // `specific_areas` if that is also specified. Every rule belongs to this delivery's stage.
-  repeated int32 specific_rules = 6;
+  // Field 6 was `repeated int32 specific_rules`, the database ids of the rule versions. A reader of the old type
+  // would take the bytes of the new one for ids, so the new field has a number of its own.
+  reserved 6;
+
+  // If specified, only run these rule versions instead of the payload type's rules for this stage, plus the rules of
+  // `specific_areas` if that is also specified. A stage runs the rules of its own stage, so the other stages' are
+  // left out.
+  repeated SpecificRule specific_rules = 10;
 
   // Whether the result should be considered official or not.
   bool is_dry_run = 7;

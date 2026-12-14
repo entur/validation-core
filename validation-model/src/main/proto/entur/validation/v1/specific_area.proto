@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package entur.validation.v1;
 
+import "entur/validation/v1/specific_rule.proto";
+
 option go_package = "github.com/entur/validation-core/gen/entur/validation/v1;validationv1";
 option java_multiple_files = true;
 option java_package = "no.entur.validation.proto.v1";
@@ -12,7 +14,7 @@ message SpecificArea {
   // The id of the area (`Area.id`).
   int32 area_id = 1;
 
-  // The ids of the rule versions the area included when the validation was requested, directly or through its
-  // rule sets (`ValidationRule.id`, one per version).
-  repeated int32 rule_ids = 2;
+  // The rule versions the area included when the validation was requested, directly or through its rule sets, one
+  // per rule.
+  repeated SpecificRule rules = 2;
 }

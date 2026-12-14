@@ -4,6 +4,7 @@ package entur.validation.v1;
 
 import "entur/validation/v1/enum.proto";
 import "entur/validation/v1/specific_area.proto";
+import "entur/validation/v1/specific_rule.proto";
 import "entur/validation/v1/validation_data.proto";
 
 option go_package = "github.com/entur/validation-core/gen/entur/validation/v1;validationv1";
@@ -25,9 +26,12 @@ message ValidationRequest {
   // delivery, with skip set, so it reports progress like every other stage.
   repeated ValidationStage skip_stages = 5;
 
-  // The ids of the rules to run. If specified, only these rules run, plus the rules of `specific_areas` if that is
-  // also specified.
-  repeated int32 specific_rules = 6;
+  // Whether the result should be considered official or not.
+  bool is_dry_run = 6;
+
+  // The rule versions to run, each named by its rule and version. If specified, only these rules run, plus the rules
+  // of `specific_areas` if that is also specified.
+  repeated SpecificRule specific_rules = 7;
 
   // The areas this request is for, each with the rules it included when the request was made. If specified, the rules
   // of these areas run, in addition to `specific_rules`: the rules to run are the union of the two. The sender lists
@@ -35,7 +39,4 @@ message ValidationRequest {
   // which rules belong to which area, e.g. to score each area. Empty means the rules of every area run, unless
   // `specific_rules` is specified.
   repeated SpecificArea specific_areas = 8;
-
-  // Whether the result should be considered official or not.
-  bool is_dry_run = 7;
 }
