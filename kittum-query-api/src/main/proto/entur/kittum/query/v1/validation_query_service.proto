@@ -185,4 +185,11 @@ message AreaRef {
   int32 id = 1 [(google.api.field_behavior) = REQUIRED];
   // The area's name, as it is when the request is answered.
   string name = 2 [(google.api.field_behavior) = REQUIRED];
+  // The id of the area (`Area.area_id`), a UUID: what a validation request's `specific_areas` names it by.
+  string area_id = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\""}
+    }
+  ];
 }

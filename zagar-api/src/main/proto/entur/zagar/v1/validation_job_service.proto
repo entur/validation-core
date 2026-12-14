@@ -201,11 +201,11 @@ message ListAreaScoresResponse {
 
 // How well one area scored in a validation job.
 message AreaScore {
-  // The kittum database id of the area.
-  int32 area_id = 1 [
+  // The id of the area (`Area.area_id`), a UUID.
+  string area_id = 1 [
     (google.api.field_behavior) = REQUIRED,
     (gnostic.openapi.v3.property) = {
-      example: {yaml: "7"}
+      example: {yaml: "\"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\""}
     }
   ];
   // The score from 0 to 100, where 100 means no rule of the area found anything above INFO.

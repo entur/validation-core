@@ -220,6 +220,7 @@ components:
             required:
               - id
               - name
+              - areaId
             type: object
             properties:
                 id:
@@ -229,7 +230,14 @@ components:
                 name:
                     type: string
                     description: The area's name, as it is when the request is answered.
+                areaId:
+                    example: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    type: string
+                    description: 'The id of the area (`Area.area_id`), a UUID: what
+                        a validation request''s `specific_areas` names it by.'
             description: An area a validation rule is scoped to.
+            example:
+                areaId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
         BatchGetValidationRulesRequest:
             required:
               - rules
@@ -435,6 +443,9 @@ components:
                         The areas the rule is scoped to, directly or through a rule set. Empty when the rule is in no
                          area.
             description: The areas one validation rule is scoped to.
+            example:
+                areas:
+                  - areaId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
         SpecificRule:
             type: object
             properties:

@@ -255,10 +255,9 @@ components:
             type: object
             properties:
                 areaId:
-                    example: 7
-                    type: integer
-                    description: The kittum database id of the area.
-                    format: int32
+                    example: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    type: string
+                    description: The id of the area (`Area.area_id`), a UUID.
                 score:
                     example: 82
                     maximum: 100.0
@@ -334,7 +333,7 @@ components:
                     format: enum
             description: How well one area scored in a validation job.
             example:
-                areaId: 7
+                areaId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                 score: 82
                 worstSeverity: WARNING
                 totalRules: 12
@@ -447,7 +446,7 @@ components:
             description: Response for ListAreaScores.
             example:
                 items:
-                  - areaId: 7
+                  - areaId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     score: 82
                     worstSeverity: WARNING
                     totalRules: 12
