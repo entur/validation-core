@@ -22,6 +22,16 @@ message Area {
       example: {yaml: "1"}
     }
   ];
+
+  // The id of the area, a UUID the server assigns when the area is created and that never changes: the id other
+  // systems know the area by, e.g. `SpecificArea.area_id`.
+  string area_id = 10 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\""}
+    }
+  ];
+
   // The name of the area.
   string name = 2 [
     (google.api.field_behavior) = REQUIRED,
