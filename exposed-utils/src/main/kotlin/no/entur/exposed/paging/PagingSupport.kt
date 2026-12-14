@@ -15,7 +15,7 @@ import java.util.Base64
 object PagingSupport {
     /**
      * Parses `order_by` (`a, b desc`) and appends every [SortableProperties.ids] property not already
-     * named, since keyset scrolling needs a total order to resume correctly.
+     * named, in its own declared direction, since keyset scrolling needs a total order to resume correctly.
      */
     fun <T : Message> parseOrderBy(
         orderBy: String?,
@@ -30,9 +30,9 @@ object PagingSupport {
                 val descending = field.endsWith(" desc")
                 val name = if (descending) field.removeSuffix(" desc") else field
                 require(name in sortableProperties) { "Unsupported order_by field: $field" }
-                orders[name] = SortField(name, ascending = !descending)
+                orders[name] = SortField(name, !descending)
             }
-        sortableProperties.ids.forEach { orders.putIfAbsent(it.name, SortField(it.name)) }
+        sortableProperties.ids.forEach { orders.putIfAbsent(it.property.name, SortField(it.property.name, it.ascending)) }
         return orders.values.toList()
     }
 

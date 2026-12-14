@@ -8,6 +8,15 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import java.util.Collections
 
 /**
+ * An id field plus the direction [PagingSupport.parseOrderBy] defaults it to when the client's own `order_by` doesn't
+ * name it.
+ */
+data class IdOrder<T : Message>(
+    val property: Orderable<T>,
+    val ascending: Boolean = true,
+)
+
+/**
  * The `order_by`-able properties of one paginated resource, for [PagingSupport]:
  * ```
  * SortableProperties.builder<ValidationRule>(ValidationRule.getDescriptor())
@@ -21,20 +30,20 @@ import java.util.Collections
  * (`xsd_rule`/`xpath_rule`/`sql_rule`) is set - see [Builder.oneofKind].
  */
 class SortableProperties<T : Message> internal constructor(
-    /** The resource's id properties, appended as the tie-break by [PagingSupport.parseOrderBy]. */
-    val ids: List<Orderable<T>>,
+    /** The resource's id properties, appended as the tie-break by [PagingSupport.parseOrderBy], each in its own declared direction. */
+    val ids: List<IdOrder<T>>,
     private val fields: List<Orderable<T>>,
 ) {
     /** Whether [name] is a known `order_by` property name. */
-    operator fun contains(name: String): Boolean = (ids.asSequence() + fields).any { it.name == name }
+    operator fun contains(name: String): Boolean = (ids.asSequence().map { it.property } + fields).any { it.name == name }
 
     /** The property with the `order_by` name [name]. */
     fun byName(name: String): Orderable<T> =
-        requireNotNull((ids.asSequence() + fields).find { it.name == name }) { "Unsupported order_by field: $name" }
+        requireNotNull((ids.asSequence().map { it.property } + fields).find { it.name == name }) { "Unsupported order_by field: $name" }
 
     /**
      * Fluent builder for [SortableProperties]. [id] and [field] take the same column shapes and differ only in which
-     * list they add to.
+     * list they add to - each has an `EntityID` overload and a plain-[Comparable] one, picked by [column]'s type.
      *
      * `name` is the proto's snake_case field name, not the JSON name, optionally a dotted path into singular
      * sub-messages (`"statistics.last_progress_received_at"`).
@@ -42,18 +51,34 @@ class SortableProperties<T : Message> internal constructor(
     class Builder<T : Message> internal constructor(
         private val descriptor: Descriptor,
     ) {
-        private val ids = mutableListOf<Orderable<T>>()
+        private val ids = mutableListOf<IdOrder<T>>()
         private val fields = mutableListOf<Orderable<T>>()
 
         /**
-         * A column that is (part of) this resource's id. [decode] is for a column type the field type
-         * doesn't imply, e.g. a `string` field backed by a native UUID column (`Uuid::parse`).
+         * An `EntityID` column that is (part of) this resource's id. [ascending] is the direction
+         * [PagingSupport.parseOrderBy] appends it in when the client's own `order_by` doesn't name it.
+         * [decode] is for a column type the field type doesn't imply, e.g. a `string` field backed by
+         * a native UUID column (`Uuid::parse`).
          */
         fun <V : Comparable<V>> id(
             name: String,
             column: Column<EntityID<V>>,
+            ascending: Boolean = true,
             decode: ((String) -> V)? = null,
-        ): Builder<T> = apply { ids += SortableEntityIdProperty.create(pathNamed(name), column, decode) }
+        ): Builder<T> = apply { ids += IdOrder(SortableEntityIdProperty.create(pathNamed(name), column, decode), ascending) }
+
+        /**
+         * A plain (non-`EntityID`) column that is (part of) this resource's id. [ascending] is the direction
+         * [PagingSupport.parseOrderBy] appends it in when the client's own `order_by` doesn't name it.
+         * [decode] is for a column type the field type doesn't imply.
+         */
+        @JvmName("idComparable")
+        fun <V : Comparable<V>> id(
+            name: String,
+            column: Column<V>,
+            ascending: Boolean = true,
+            decode: ((String) -> V)? = null,
+        ): Builder<T> = apply { ids += IdOrder(SortableComparableProperty.create(pathNamed(name), column, decode), ascending) }
 
         /** An `EntityID` column that isn't part of this resource's id, e.g. a foreign key. */
         @JvmName("fieldEntityId")

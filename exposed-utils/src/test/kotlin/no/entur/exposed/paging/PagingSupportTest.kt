@@ -1,5 +1,6 @@
 package no.entur.exposed.paging
 
+import no.entur.exposed.testfixtures.v1.Widget
 import no.entur.exposed.testfixtures.v1.WidgetStatus
 import no.entur.exposed.testfixtures.v1.widget
 import no.entur.exposed.testfixtures.v1.widgetStats
@@ -64,6 +65,37 @@ internal class PagingSupportTest {
         assertThrows(IllegalArgumentException::class.java) {
             PagingSupport.parseOrderBy("bogus", WIDGET_SORTABLE_PROPERTIES)
         }
+    }
+
+    @Test
+    fun `an id appended as a tie-break defaults to its own declared direction, not always ascending`() {
+        val properties =
+            SortableProperties
+                .builder<Widget>(Widget.getDescriptor())
+                .id("name", WidgetTable.name, ascending = false)
+                .build()
+
+        val sort = PagingSupport.parseOrderBy(null, properties)
+
+        assertEquals(listOf(SortField("name", ascending = false)), sort)
+    }
+
+    @Test
+    fun `a plain, non-EntityID column can serve as part of the resource's own id, alongside an EntityID one`() {
+        val properties =
+            SortableProperties
+                .builder<Widget>(Widget.getDescriptor())
+                .id("id", WidgetTable.id)
+                .id("name", WidgetTable.name, ascending = false)
+                .field("status", WidgetTable.status)
+                .build()
+
+        val sort = PagingSupport.parseOrderBy("status", properties)
+
+        assertEquals(
+            listOf(SortField("status", ascending = true), SortField("id", ascending = true), SortField("name", ascending = false)),
+            sort,
+        )
     }
 
     @Test

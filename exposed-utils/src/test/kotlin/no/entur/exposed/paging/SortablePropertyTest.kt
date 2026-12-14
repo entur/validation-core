@@ -231,10 +231,10 @@ internal class SortablePropertyTest {
     fun `build snapshots ids, so a later id() call on a retained builder doesn't change an already-built instance`() {
         val builder = SortableProperties.builder<LineItem>(LineItem.getDescriptor()).id("order_id", LineItemTable.orderId)
         val first = builder.build()
-        assertEquals(listOf("orderId"), first.ids.map { it.name })
+        assertEquals(listOf("orderId"), first.ids.map { it.property.name })
 
         builder.id("line_number", LineItemTable.lineNumber)
 
-        assertEquals(listOf("orderId"), first.ids.map { it.name })
+        assertEquals(listOf("orderId"), first.ids.map { it.property.name })
     }
 }
