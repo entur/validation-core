@@ -33,10 +33,8 @@ message ValidationRequest {
   // of `specific_areas` if that is also specified.
   repeated SpecificRule specific_rules = 7;
 
-  // The areas this request is for, each with the rules it included when the request was made. If specified, the rules
-  // of these areas run, in addition to `specific_rules`: the rules to run are the union of the two. The sender lists
-  // each area's rules, so they are fixed when the request is made and not expanded later, and a consumer can tell
-  // which rules belong to which area, e.g. to score each area. Empty means the rules of every area run, unless
-  // `specific_rules` is specified.
+  // The areas this request is for, each with the rules it included when the request was made.
+  // If specified, the rules of these areas run, in addition to `specific_rules`: the rules to run are the union of the two.
+  // Empty means the rules of every area run, unless `specific_rules` is specified.
   repeated SpecificArea specific_areas = 8;
 }

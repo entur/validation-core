@@ -6,7 +6,7 @@ option go_package = "github.com/entur/validation-core/gen/entur/validation/v1;va
 option java_multiple_files = true;
 option java_package = "no.entur.validation.proto.v1";
 
-// One version of a validation rule, named by the rule and its version instead of by the database id of the version
+// One version of a validation rule, named by the rule and its version.
 message SpecificRule {
   // The id of the rule, shared by all its versions.
   string rule_id = 1;

@@ -243,9 +243,8 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/SpecificRule'
-                    description: |-
-                        The validation rule versions to look up, each by its rule id and version.
-                         At least one. A repeated version is answered once.
+                    description: The validation rule versions to look up, each by
+                        its rule id and version.
             description: Request for BatchGetValidationRules.
             example:
                 rules:
@@ -448,7 +447,7 @@ components:
                         one higher for each after it.'
                     format: int32
             description: One version of a validation rule, named by the rule and its
-                version instead of by the database id of the version
+                version.
         SqlRule:
             required:
               - message

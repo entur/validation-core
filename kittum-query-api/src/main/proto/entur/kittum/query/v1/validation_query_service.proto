@@ -95,7 +95,6 @@ message GetValidationRuleRequest {
 // Request for BatchGetValidationRules.
 message BatchGetValidationRulesRequest {
   // The validation rule versions to look up, each by its rule id and version.
-  // At least one. A repeated version is answered once.
   repeated entur.validation.v1.SpecificRule rules = 1 [
     (google.api.field_behavior) = REQUIRED,
     (gnostic.openapi.v3.property) = {

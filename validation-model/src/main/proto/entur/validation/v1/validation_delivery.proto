@@ -30,26 +30,20 @@ message ValidationDelivery {
   // The single stage to validate. (VALIDATION_STAGE_UNSPECIFIED is invalid.)
   ValidationStage stage = 5;
 
-  // Field 6 was `repeated int32 specific_rules`, the database ids of the rule versions. A reader of the old type
-  // would take the bytes of the new one for ids, so the new field has a number of its own.
-  reserved 6;
-
-  // If specified, only run these rule versions instead of the payload type's rules for this stage, plus the rules of
-  // `specific_areas` if that is also specified. A stage runs the rules of its own stage, so the other stages' are
-  // left out.
-  repeated SpecificRule specific_rules = 10;
+  // Whether this stage is skipped. No rules run for a skipped delivery: the validator only reports
+  // the stage complete with an empty overview (total = 0), so every stage of a job gets a progress.
+  bool skip = 6;
 
   // Whether the result should be considered official or not.
   bool is_dry_run = 7;
 
-  // Whether this stage is skipped. No rules run for a skipped delivery: the validator only reports
-  // the stage complete with an empty overview (total = 0), so every stage of a job gets a progress.
-  bool skip = 8;
+  // If specified, only run these rule versions instead of the payload type's rules for this stage, plus the rules of
+  // `specific_areas` if that is also specified.
+  repeated SpecificRule specific_rules = 8;
 
-  // The areas the request is for, with the rules each included, copied from the request's `specific_areas`. If
-  // specified, the rules of these areas run, in addition to `specific_rules`. Every stage's delivery carries all of
-  // them: a stage runs the rules of its own stage. Empty means the rules of every area run, unless `specific_rules`
-  // is specified.
+  // The areas the request is for, with the rules each included, copied from the request's `specific_areas`.
+  // If specified, the rules of these areas run, in addition to `specific_rules`. Every stage's delivery carries all of
+  // them: a stage runs the rules of its own stage. Empty means the rules of every area run, unless `specific_rules` is specified.
   repeated SpecificArea specific_areas = 9;
 
   // The timestamp when this validation was requested.

@@ -41,9 +41,9 @@ message ValidationProgress {
   // specified) instead of the payload type's rules for this stage. Empty for a full run.
   repeated SpecificRule specific_rules = 9;
 
-  // The delivery's `specific_areas`, unchanged: the areas the validation was requested for, with the rules each
-  // included when it was requested, so a consumer can tell which rules belong to which area, e.g. to score each
-  // area. Empty means the rules of every area ran, unless `specific_rules` was specified.
+  // The delivery's `specific_areas`, copied unchanged: the areas the validation was requested for, each with the rule
+  // versions it included when the request was made. Together with `specific_rules`, they are the rules this stage ran.
+  // Empty means the rules of every area ran, unless `specific_rules` was specified.
   repeated SpecificArea specific_areas = 10;
 
   // A progress bar for this validation stage. When completed + skipped = total, this stage is complete.
