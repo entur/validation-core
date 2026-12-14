@@ -220,20 +220,15 @@ components:
             required:
               - id
               - name
-              - areaId
             type: object
             properties:
                 id:
-                    type: integer
-                    description: The database id of the area.
-                    format: int32
-                name:
-                    type: string
-                    description: The area's name, as it is when the request is answered.
-                areaId:
                     type: string
                     description: 'The id of the area (`Area.area_id`), a UUID: what
                         a validation request''s `specific_areas` names it by.'
+                name:
+                    type: string
+                    description: The area's name, as it is when the request is answered.
             description: An area a validation rule is scoped to.
         BatchGetValidationRulesRequest:
             required:
@@ -311,12 +306,10 @@ components:
                     example:
                       - ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                         areas:
-                          - id: 7
+                          - id: 0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31
                             name: Rutedata
-                            areaId: 0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31
-                          - id: 9
+                          - id: 0193a4c2-8b4c-7e6f-9d3e-5b9c7a4f0b42
                             name: Holdeplasser
-                            areaId: 0193a4c2-8b4c-7e6f-9d3e-5b9c7a4f0b42
                       - ruleId: 0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20
                         areas: []
                     type: array
@@ -329,12 +322,10 @@ components:
                 ruleAreas:
                   - ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     areas:
-                      - id: 7
+                      - id: 0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31
                         name: Rutedata
-                        areaId: 0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31
-                      - id: 9
+                      - id: 0193a4c2-8b4c-7e6f-9d3e-5b9c7a4f0b42
                         name: Holdeplasser
-                        areaId: 0193a4c2-8b4c-7e6f-9d3e-5b9c7a4f0b42
                   - ruleId: 0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20
                     areas: []
         ListValidationRulesForStageResponse:
