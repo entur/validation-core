@@ -166,7 +166,7 @@ message ListAreasForRulesRequest {
 message ListAreasForRulesResponse {
   // The areas of each requested validation rule that exists, in no particular order.
   repeated RuleAreas rule_areas = 1 [(gnostic.openapi.v3.property) = {
-    example: {yaml: "[{\"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"areas\": [{\"id\": 7, \"name\": \"Rutedata\"}, {\"id\": 9, \"name\": \"Holdeplasser\"}]}, {\"ruleId\": \"0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20\", \"areas\": []}]"}
+    example: {yaml: "[{\"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"areas\": [{\"id\": 7, \"name\": \"Rutedata\", \"areaId\": \"0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31\"}, {\"id\": 9, \"name\": \"Holdeplasser\", \"areaId\": \"0193a4c2-8b4c-7e6f-9d3e-5b9c7a4f0b42\"}]}, {\"ruleId\": \"0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20\", \"areas\": []}]"}
   }];
 }
 
@@ -186,10 +186,5 @@ message AreaRef {
   // The area's name, as it is when the request is answered.
   string name = 2 [(google.api.field_behavior) = REQUIRED];
   // The id of the area (`Area.area_id`), a UUID: what a validation request's `specific_areas` names it by.
-  string area_id = 3 [
-    (google.api.field_behavior) = REQUIRED,
-    (gnostic.openapi.v3.property) = {
-      example: {yaml: "\"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\""}
-    }
-  ];
+  string area_id = 3 [(google.api.field_behavior) = REQUIRED];
 }
