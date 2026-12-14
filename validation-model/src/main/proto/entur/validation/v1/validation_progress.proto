@@ -40,7 +40,7 @@ message ValidationProgress {
 
   // The delivery's `specific_rules`, when it ran only those (plus the rules of `specific_areas`, if
   // specified) instead of the payload type's rules for this stage. Empty for a full run.
-  repeated SpecificRule specific_rules = 10;
+  repeated SpecificRule specific_rules = 11;
 
   // The delivery's `specific_areas`, unchanged: the areas the validation was requested for, with the rules each
   // included when it was requested, so a consumer can tell which rules belong to which area, e.g. to score each

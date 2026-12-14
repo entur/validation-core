@@ -157,8 +157,7 @@ paths:
                 Get several validation rules by their rule ids and versions in one request: what a validator reads to run the rules a delivery
                  names (`specific_rules`, the rules of `specific_areas`) instead of one request per rule. A rule that doesn't
                  exist is left out of the response, so a caller can tell which are unknown. Every version can be read, a
-                 draft included, like GetValidationRule. It reads, changes nothing and may be repeated; it is a POST only so
-                 that any number of rules fit in the body instead of the URL.
+                 draft included, like GetValidationRule.
             operationId: ValidationQueryService_BatchGetValidationRules
             requestBody:
                 content:
@@ -245,8 +244,8 @@ components:
                     items:
                         $ref: '#/components/schemas/SpecificRule'
                     description: |-
-                        The validation rule versions to look up, each by its rule id and version, as a delivery's `specific_rules` and
-                         the `rules` of its `specific_areas` name them. At least one. A repeated version is answered once.
+                        The validation rule versions to look up, each by its rule id and version.
+                         At least one. A repeated version is answered once.
             description: Request for BatchGetValidationRules.
             example:
                 rules:
