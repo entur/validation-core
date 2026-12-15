@@ -4,6 +4,7 @@ import com.google.protobuf.Descriptors.Descriptor
 import com.google.protobuf.Descriptors.FieldDescriptor
 import com.google.protobuf.Message
 import org.jetbrains.exposed.v1.core.Column
+import org.jetbrains.exposed.v1.core.dao.id.EntityID
 
 /**
  * The `filter`-able properties of one paginated resource, for [PagingSupport.parseFilter]:
@@ -58,6 +59,12 @@ class FilterableProperties<T : Message> internal constructor(
             name: String,
             column: Column<String>,
         ): Builder<T> = apply { fields += FilterableStringProperty(pathNamed(name), column) }
+
+        /** An `int32` field backed by an `EntityID<Int>` column, equality-filterable against an integer id - see [FilterableIntIdProperty]. */
+        fun intIdField(
+            name: String,
+            column: Column<EntityID<Int>>,
+        ): Builder<T> = apply { fields += FilterableIntIdProperty(pathNamed(name), column) }
 
         /** A `bool`-typed field's column, equality-filterable against `true`/`false` - see [FilterableBoolProperty]. */
         fun boolField(
