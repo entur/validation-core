@@ -157,6 +157,16 @@ internal class FilterParserPostgresTest {
         }
 
     @Test
+    fun `escaped quotes and backslashes in a string value match the unescaped stored value`() =
+        runTest {
+            insertNamed("ab\"x")
+            insertNamed("ab\\c")
+
+            assertEquals(setOf("ab\"x"), namesMatching("name = \"ab\\\"x\""))
+            assertEquals(setOf("ab\\c"), namesMatching("name = \"ab\\\\c\""))
+        }
+
+    @Test
     fun `a string-field restriction composes with an enum one via AND`() =
         runTest {
             val names = namesMatching("name = \"active-inactive\" AND status = WIDGET_STATUS_ACTIVE")
@@ -193,6 +203,22 @@ internal class FilterParserPostgresTest {
 
             assertEquals(setOf("active-inactive", "inactive-inactive"), nullNames)
         }
+
+    private suspend fun insertNamed(name: String) {
+        suspendTransaction(db = database) {
+            WidgetTable.insert {
+                it[WidgetTable.name] = name
+                it[WidgetTable.status] = WidgetStatus.WIDGET_STATUS_ACTIVE.name
+                it[statsNestedStatus] = WidgetStatus.WIDGET_STATUS_ACTIVE.name
+                it[variantKind] = "part_variant"
+                it[updatedAt] = BASE_TIMESTAMP
+                it[statsLastUpdatedAt] = BASE_TIMESTAMP
+                it[rawId] = byteArrayOf(0)
+                it[enabled] = true
+                it[active] = false
+            }
+        }
+    }
 
     private suspend fun namesMatching(filter: String): Set<String> =
         suspendTransaction(db = database) {

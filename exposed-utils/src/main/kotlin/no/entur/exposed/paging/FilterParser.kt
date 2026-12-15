@@ -14,7 +14,7 @@ import org.jetbrains.exposed.v1.core.or
  * factor      := '(' expression ')' | restriction
  * restriction := fieldPath '=' value
  * fieldPath   := IDENT ('.' IDENT)*
- * value       := IDENT | '-' DIGIT IDENT_CHAR* | '"' ... '"'
+ * value       := IDENT | '-' DIGIT IDENT_CHAR* | '"' (CHAR | '\"' | '\\')* '"'
  * ```
  * `AND`/`OR` are case-sensitive bare words, per spec. Following AIP-160's own precedence, `OR`
  * binds *tighter* than `AND` (the opposite of most languages): `a = X AND b = Y OR b = Z` means
@@ -102,6 +102,40 @@ internal class FilterParser<T : Message>(
     private companion object {
         fun isIdentChar(c: Char): Boolean = c.isLetterOrDigit() || c == '_' || c == '.'
 
+        /**
+         * Reads the quoted string opening at [start] and returns its unescaped value and the index just past its
+         * closing quote. Only `\"` and `\\` are valid escapes; any other backslash sequence is rejected.
+         */
+        fun readQuoted(
+            input: String,
+            start: Int,
+        ): Pair<String, Int> {
+            val value = StringBuilder()
+            var i = start + 1
+            while (i < input.length) {
+                when (val c = input[i]) {
+                    '"' -> return value.toString() to i + 1
+                    '\\' -> {
+                        require(i + 1 < input.length) {
+                            "Invalid filter: unterminated string starting at position $start"
+                        }
+                        val escaped = input[i + 1]
+                        require(escaped == '"' || escaped == '\\') {
+                            "Invalid filter: unknown escape '\\$escaped' at position $i"
+                        }
+                        value.append(escaped)
+                        i += 2
+                    }
+
+                    else -> {
+                        value.append(c)
+                        i++
+                    }
+                }
+            }
+            throw IllegalArgumentException("Invalid filter: unterminated string starting at position $start")
+        }
+
         fun tokenize(input: String): List<Token> {
             val tokens = mutableListOf<Token>()
             var i = 0
@@ -128,10 +162,9 @@ internal class FilterParser<T : Message>(
                     }
 
                     c == '"' -> {
-                        val end = input.indexOf('"', i + 1)
-                        require(end >= 0) { "Invalid filter: unterminated string starting at position $i" }
-                        tokens += Token(TokenType.STRING, input.substring(i + 1, end), i)
-                        i = end + 1
+                        val [value, end] = readQuoted(input, i)
+                        tokens += Token(TokenType.STRING, value, i)
+                        i = end
                     }
 
                     // A signed integer literal (e.g. `-1`, `-2147483648`): the sign is only part of a value,

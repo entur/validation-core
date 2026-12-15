@@ -112,6 +112,33 @@ internal class FilterParserTest {
         PagingSupport.parseFilter("name = \"anything at all\"", WIDGET_FILTERABLE_PROPERTIES)
     }
 
+    @Test
+    fun `escaped quotes and backslashes inside a quoted string are accepted`() {
+        PagingSupport.parseFilter("name = \"ab\\\"x\"", WIDGET_FILTERABLE_PROPERTIES)
+        PagingSupport.parseFilter("name = \"ab\\\\c\"", WIDGET_FILTERABLE_PROPERTIES)
+        PagingSupport.parseFilter("name = \"\\\\\\\"\"", WIDGET_FILTERABLE_PROPERTIES)
+    }
+
+    @Test
+    fun `an unknown escape inside a quoted string is rejected`() {
+        val exception =
+            assertThrows(IllegalArgumentException::class.java) {
+                PagingSupport.parseFilter("name = \"ab\\nc\"", WIDGET_FILTERABLE_PROPERTIES)
+            }
+
+        assertTrue(exception.message!!.contains("unknown escape '\\n'"))
+    }
+
+    @Test
+    fun `a quoted string whose closing quote is escaped is unterminated`() {
+        val exception =
+            assertThrows(IllegalArgumentException::class.java) {
+                PagingSupport.parseFilter("name = \"ab\\\"", WIDGET_FILTERABLE_PROPERTIES)
+            }
+
+        assertTrue(exception.message!!.contains("unterminated string"))
+    }
+
     private fun lineItemIntProperties(): FilterableProperties<LineItem> =
         FilterableProperties
             .builder<LineItem>(LineItem.getDescriptor())
