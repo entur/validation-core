@@ -162,7 +162,7 @@ internal class FilterParser<T : Message>(
                     }
 
                     c == '"' -> {
-                        val [value, end] = readQuoted(input, i)
+                        val (value, end) = readQuoted(input, i)
                         tokens += Token(TokenType.STRING, value, i)
                         i = end
                     }
