@@ -14,7 +14,7 @@ import org.jetbrains.exposed.v1.core.or
  * factor      := '(' expression ')' | restriction
  * restriction := fieldPath '=' value
  * fieldPath   := IDENT ('.' IDENT)*
- * value       := IDENT | '"' ... '"'
+ * value       := IDENT | '-' DIGIT IDENT_CHAR* | '"' ... '"'
  * ```
  * `AND`/`OR` are case-sensitive bare words, per spec. Following AIP-160's own precedence, `OR`
  * binds *tighter* than `AND` (the opposite of most languages): `a = X AND b = Y OR b = Z` means
@@ -132,6 +132,15 @@ internal class FilterParser<T : Message>(
                         require(end >= 0) { "Invalid filter: unterminated string starting at position $i" }
                         tokens += Token(TokenType.STRING, input.substring(i + 1, end), i)
                         i = end + 1
+                    }
+
+                    // A signed integer literal (e.g. `-1`, `-2147483648`): the sign is only part of a value,
+                    // since a field name can't start with `-`, so a `-` followed by a digit starts an IDENT.
+                    c == '-' && i + 1 < input.length && input[i + 1].isDigit() -> {
+                        val start = i
+                        i++
+                        while (i < input.length && isIdentChar(input[i])) i++
+                        tokens += Token(TokenType.IDENT, input.substring(start, i), start)
                     }
 
                     isIdentChar(c) -> {
