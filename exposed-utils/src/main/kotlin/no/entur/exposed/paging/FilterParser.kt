@@ -114,7 +114,10 @@ internal class FilterParser<T : Message>(
             var i = start + 1
             while (i < input.length) {
                 when (val c = input[i]) {
-                    '"' -> return value.toString() to i + 1
+                    '"' -> {
+                        return value.toString() to i + 1
+                    }
+
                     '\\' -> {
                         require(i + 1 < input.length) {
                             "Invalid filter: unterminated string starting at position $start"
