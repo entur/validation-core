@@ -103,8 +103,29 @@ paths:
                  tables, each with its columns, their types and the first ten values of every column.
 
                  A table is one file, or a `<name>.parquet` folder of part files, named without its
-                 `.parquet` extension.
+                 `.parquet` extension. With `external_id` and `stage`, the tables are those of that validation data row's Parquet location.
             operationId: ParquetService_ListParquetTables
+            parameters:
+              - name: externalId
+                in: query
+                description: |-
+                    The external id of the validation data whose Parquet files to list. Empty for the service's
+                     default configured location, in which case `stage` must be unset.
+                schema:
+                    type: string
+              - name: stage
+                in: query
+                description: |-
+                    Which of the validation data's Parquet locations to list: LOCAL or GLOBAL. Required when
+                     `external_id` is set.
+                schema:
+                    enum:
+                      - VALIDATION_STAGE_UNSPECIFIED
+                      - STRUCTURAL
+                      - LOCAL
+                      - GLOBAL
+                    type: string
+                    format: enum
             responses:
                 '200':
                     description: OK
@@ -112,6 +133,22 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/ListParquetTablesResponse'
+                '400':
+                    description: stage is not LOCAL or GLOBAL when external_id is
+                        set, or is set without external_id, the validation data has
+                        no Parquet location for that stage, or the service is not
+                        configured to read validation data's locations.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
+                '404':
+                    description: No validation data exists with the given external
+                        id.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
     /validation/v1/parquet-tables/query:
         post:
             tags:
@@ -122,7 +159,8 @@ paths:
                  the table. The response reports how many rows match in total and returns at most `limit`
                  of them, along with how long the query took.
 
-                 Only `SELECT` is accepted, and the query can read nothing but the tables' own files.
+                 Only `SELECT` is accepted, and the query can read nothing but the tables' own files. With
+                 `external_id` and `stage`, the tables are those of that validation data row's Parquet location.
             operationId: ParquetService_QueryParquetTables
             requestBody:
                 content:
@@ -139,7 +177,18 @@ paths:
                                 $ref: '#/components/schemas/QueryParquetTablesResponse'
                 '400':
                     description: The SQL is not a single SELECT or fails to run, the
-                        limit is out of range, or a table name is unknown.
+                        limit is out of range, a table name is unknown, stage is not
+                        LOCAL or GLOBAL when external_id is set, or is set without
+                        external_id, the validation data has no Parquet location for
+                        that stage, or the service is not configured to read validation
+                        data's locations.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
+                '404':
+                    description: No validation data exists with the given external
+                        id.
                     content:
                         application/problem+json:
                             schema:
@@ -463,10 +512,30 @@ components:
                         type: string
                     description: The tables to make available to the query. All tables
                         when empty.
+                externalId:
+                    example: validation-data-1
+                    type: string
+                    description: |-
+                        The external id of the validation data whose Parquet files to query. Empty for the service's
+                         default configured location, in which case `stage` must be unset.
+                stage:
+                    example: LOCAL
+                    enum:
+                      - VALIDATION_STAGE_UNSPECIFIED
+                      - STRUCTURAL
+                      - LOCAL
+                      - GLOBAL
+                    type: string
+                    description: |-
+                        Which of the validation data's Parquet locations to query: LOCAL or GLOBAL. Required when
+                         `external_id` is set.
+                    format: enum
             description: Request for QueryParquetTables.
             example:
                 sql: SELECT id, name FROM stops WHERE id >= 100
                 limit: 100
+                externalId: validation-data-1
+                stage: LOCAL
         QueryParquetTablesResponse:
             type: object
             properties:

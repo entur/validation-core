@@ -3,6 +3,7 @@ syntax = "proto3";
 package entur.ishum.v1;
 
 import "entur/http/v1/failure.proto";
+import "entur/validation/v1/enum.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
@@ -23,17 +24,26 @@ service ParquetService {
   // tables, each with its columns, their types and the first ten values of every column.
   //
   // A table is one file, or a `<name>.parquet` folder of part files, named without its
-  // `.parquet` extension.
+  // `.parquet` extension. With `external_id` and `stage`, the tables are those of that validation data row's Parquet location.
   rpc ListParquetTables(ListParquetTablesRequest) returns (ListParquetTablesResponse) {
     option (google.api.http) = {get: "/validation/v1/parquet-tables"};
     option (gnostic.openapi.v3.operation) = {summary: "List the Parquet tables with their columns and sample values."};
+    option (entur.http.v1.failure) = {
+      code: "400"
+      description: "stage is not LOCAL or GLOBAL when external_id is set, or is set without external_id, the validation data has no Parquet location for that stage, or the service is not configured to read validation data's locations."
+    };
+    option (entur.http.v1.failure) = {
+      code: "404"
+      description: "No validation data exists with the given external id."
+    };
   }
 
   // Run a single SQL `SELECT` against the Parquet tables, each available as a view named after
   // the table. The response reports how many rows match in total and returns at most `limit`
   // of them, along with how long the query took.
   //
-  // Only `SELECT` is accepted, and the query can read nothing but the tables' own files.
+  // Only `SELECT` is accepted, and the query can read nothing but the tables' own files. With
+  // `external_id` and `stage`, the tables are those of that validation data row's Parquet location.
   rpc QueryParquetTables(QueryParquetTablesRequest) returns (QueryParquetTablesResponse) {
     option (google.api.http) = {
       post: "/validation/v1/parquet-tables/query"
@@ -42,13 +52,28 @@ service ParquetService {
     option (gnostic.openapi.v3.operation) = {summary: "Run a SQL query against the Parquet tables."};
     option (entur.http.v1.failure) = {
       code: "400"
-      description: "The SQL is not a single SELECT or fails to run, the limit is out of range, or a table name is unknown."
+      description: "The SQL is not a single SELECT or fails to run, the limit is out of range, a table name is unknown, stage is not LOCAL or GLOBAL when external_id is set, or is set without external_id, the validation data has no Parquet location for that stage, or the service is not configured to read validation data's locations."
+    };
+    option (entur.http.v1.failure) = {
+      code: "404"
+      description: "No validation data exists with the given external id."
     };
   }
 }
 
 // Request for ListParquetTables.
-message ListParquetTablesRequest {}
+message ListParquetTablesRequest {
+  // The external id of the validation data whose Parquet files to list. Empty for the service's
+  // default configured location, in which case `stage` must be unset.
+  string external_id = 1 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "\"validation-data-1\""}
+  }];
+  // Which of the validation data's Parquet locations to list: LOCAL or GLOBAL. Required when
+  // `external_id` is set.
+  entur.validation.v1.ValidationStage stage = 2 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "\"LOCAL\""}
+  }];
+}
 
 // Response for ListParquetTables.
 message ListParquetTablesResponse {
@@ -101,6 +126,16 @@ message QueryParquetTablesRequest {
   }];
   // The tables to make available to the query. All tables when empty.
   repeated string tables = 3;
+  // The external id of the validation data whose Parquet files to query. Empty for the service's
+  // default configured location, in which case `stage` must be unset.
+  string external_id = 4 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "\"validation-data-1\""}
+  }];
+  // Which of the validation data's Parquet locations to query: LOCAL or GLOBAL. Required when
+  // `external_id` is set.
+  entur.validation.v1.ValidationStage stage = 5 [(gnostic.openapi.v3.property) = {
+    example: {yaml: "\"LOCAL\""}
+  }];
 }
 
 // Response for QueryParquetTables.
