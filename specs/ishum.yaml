@@ -99,25 +99,24 @@ paths:
               - ParquetService
             summary: List the Parquet tables with their columns and sample values.
             description: |-
-                List the Parquet files at the configured location (a local folder or a GCS bucket) as
-                 tables, each with its columns, their types and the first ten values of every column.
+                List the Parquet files at a validation data row's Parquet location as tables, each with its
+                 columns, their types and the first ten values of every column.
 
                  A table is one file, or a `<name>.parquet` folder of part files, named without its
-                 `.parquet` extension. With `external_id` and `stage`, the tables are those of that validation data row's Parquet location.
+                 `.parquet` extension.
             operationId: ParquetService_ListParquetTables
             parameters:
               - name: externalId
                 in: query
-                description: |-
-                    The external id of the validation data whose Parquet files to list. Empty for the service's
-                     default configured location, in which case `stage` must be unset.
+                description: The external id of the validation data whose Parquet
+                    files to list.
                 schema:
                     type: string
+                required: true
               - name: stage
                 in: query
-                description: |-
-                    Which of the validation data's Parquet locations to list: LOCAL or GLOBAL. Required when
-                     `external_id` is set.
+                description: 'Which of the validation data''s Parquet locations to
+                    list: LOCAL or GLOBAL.'
                 schema:
                     enum:
                       - VALIDATION_STAGE_UNSPECIFIED
@@ -126,6 +125,7 @@ paths:
                       - GLOBAL
                     type: string
                     format: enum
+                required: true
             responses:
                 '200':
                     description: OK
@@ -134,10 +134,8 @@ paths:
                             schema:
                                 $ref: '#/components/schemas/ListParquetTablesResponse'
                 '400':
-                    description: stage is not LOCAL or GLOBAL when external_id is
-                        set, or is set without external_id, the validation data has
-                        no Parquet location for that stage, or the service is not
-                        configured to read validation data's locations.
+                    description: external_id is empty, stage is not LOCAL or GLOBAL,
+                        or the validation data has no Parquet location for that stage.
                     content:
                         application/problem+json:
                             schema:
@@ -159,8 +157,8 @@ paths:
                  the table. The response reports how many rows match in total and returns at most `limit`
                  of them, along with how long the query took.
 
-                 Only `SELECT` is accepted, and the query can read nothing but the tables' own files. With
-                 `external_id` and `stage`, the tables are those of that validation data row's Parquet location.
+                 Only `SELECT` is accepted, and the query can read nothing but the tables' own files. The
+                 tables are those of the validation data row's Parquet location given by `external_id` and `stage`.
             operationId: ParquetService_QueryParquetTables
             requestBody:
                 content:
@@ -177,11 +175,9 @@ paths:
                                 $ref: '#/components/schemas/QueryParquetTablesResponse'
                 '400':
                     description: The SQL is not a single SELECT or fails to run, the
-                        limit is out of range, a table name is unknown, stage is not
-                        LOCAL or GLOBAL when external_id is set, or is set without
-                        external_id, the validation data has no Parquet location for
-                        that stage, or the service is not configured to read validation
-                        data's locations.
+                        limit is out of range, a table name is unknown, external_id
+                        is empty, stage is not LOCAL or GLOBAL, or the validation
+                        data has no Parquet location for that stage.
                     content:
                         application/problem+json:
                             schema:
@@ -493,6 +489,8 @@ components:
         QueryParquetTablesRequest:
             required:
               - sql
+              - externalId
+              - stage
             type: object
             properties:
                 sql:
@@ -515,9 +513,8 @@ components:
                 externalId:
                     example: validation-data-1
                     type: string
-                    description: |-
-                        The external id of the validation data whose Parquet files to query. Empty for the service's
-                         default configured location, in which case `stage` must be unset.
+                    description: The external id of the validation data whose Parquet
+                        files to query.
                 stage:
                     example: LOCAL
                     enum:
@@ -526,9 +523,8 @@ components:
                       - LOCAL
                       - GLOBAL
                     type: string
-                    description: |-
-                        Which of the validation data's Parquet locations to query: LOCAL or GLOBAL. Required when
-                         `external_id` is set.
+                    description: 'Which of the validation data''s Parquet locations
+                        to query: LOCAL or GLOBAL.'
                     format: enum
             description: Request for QueryParquetTables.
             example:
@@ -661,9 +657,8 @@ tags:
     description: This service's own generated OpenAPI specification.
   - name: ParquetService
     description: |-
-        The gRPC service to browse and query the Parquet files at the configured location. A copy
-         of kittum-api's own ParquetService (ETU-80815), kept running there in parallel for a short
-         while before kittum's copy is retired.
+        The gRPC service to browse and query the Parquet files of a validation data row's LOCAL or GLOBAL
+         Parquet location.
   - name: ValidationDataService
     description: The gRPC service to view the data ishum has seen and where each delivery
         is stored.
