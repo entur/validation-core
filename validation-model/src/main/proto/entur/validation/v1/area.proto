@@ -86,13 +86,6 @@ message Area {
       example: {yaml: "{\"id\": 42, \"name\": \"rutedata\", \"owner\": 3, \"updatedAt\": \"2026-01-01T00:00:00Z\"}"}
     }
   ];
-  // The name of the payload type. Set by the server.
-  string payload_type_name = 12 [
-    (google.api.field_behavior) = OUTPUT_ONLY,
-    (gnostic.openapi.v3.property) = {
-      example: {yaml: "\"rutedata\""}
-    }
-  ];
   // The ids of the rule sets scoped to the area. Only read on create and update; responses carry
   // the full rule sets in rule_sets.
   repeated int32 rule_set_ids = 9 [
