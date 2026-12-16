@@ -76,6 +76,14 @@ message ValidationRule {
       example: {yaml: "2"}
     }
   ];
+  // The name of the owner, as referenced by owner. Always populated by the server so a client that
+  // may not read owners can still show the rule's owner by name; a value set by a client is ignored.
+  string owner_name = 16 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"Validering\""}
+    }
+  ];
   // Whether a version's results count is said by the list it is sent in (`validation_rules` or
   // `shadow_rules`, `results` or `shadow_results`), not by a field of the rule.
   reserved 11;
