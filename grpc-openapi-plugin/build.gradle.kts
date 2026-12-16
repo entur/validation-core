@@ -26,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.google.protobuf:protobuf-java:4.36.2")
+    implementation("com.google.protobuf:protobuf-java:4.37.0")
     implementation("org.yaml:snakeyaml:2.7")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.5.0")
