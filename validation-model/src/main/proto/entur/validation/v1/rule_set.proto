@@ -60,8 +60,7 @@ message RuleSet {
       example: {yaml: "2"}
     }
   ];
-  // The name of the owner, as referenced by owner. Always populated by the server so a client that
-  // may not read owners can still show the rule set's owner by name; a value set by a client is ignored.
+  // The name of the owner. Set by the server.
   string owner_name = 8 [
     (google.api.field_behavior) = OUTPUT_ONLY,
     (gnostic.openapi.v3.property) = {

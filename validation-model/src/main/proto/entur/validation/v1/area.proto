@@ -46,8 +46,7 @@ message Area {
       example: {yaml: "2"}
     }
   ];
-  // The name of the owner, as referenced by owner. Always populated by the server so a client that
-  // may not read owners can still show the area's owner by name; a value set by a client is ignored.
+  // The name of the owner. Set by the server.
   string owner_name = 11 [
     (google.api.field_behavior) = OUTPUT_ONLY,
     (gnostic.openapi.v3.property) = {
@@ -87,9 +86,7 @@ message Area {
       example: {yaml: "{\"id\": 42, \"name\": \"rutedata\", \"owner\": 3, \"updatedAt\": \"2026-01-01T00:00:00Z\"}"}
     }
   ];
-  // The name of the payload type, as referenced by payload_type_id. Always populated by the server, so
-  // a client can show the payload type by name without reading payload_type; a value set by a client is
-  // ignored.
+  // The name of the payload type. Set by the server.
   string payload_type_name = 12 [
     (google.api.field_behavior) = OUTPUT_ONLY,
     (gnostic.openapi.v3.property) = {
