@@ -8,7 +8,7 @@ proto-google-common-protos = "2.82.0"
 springBoot = "4.2.0"
 exposed = "1.6.1"
 kotlinxCoroutines = "1.11.0"
-ktlintPlugin = "14.2.0"
+ktlintPlugin = "15.0.0"
 ktlint = "1.8.0"
 # Only api-utils needs this. Kept aligned with the catalogs of the team-validering services that use it.
 oidcAuthResourceServer = "3.1.0"
