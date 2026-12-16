@@ -480,6 +480,7 @@ components:
                         name: netex-xsd
                         description: Validates the file against its XSD.
                         owner: 2
+                        ownerName: Validering
                         xsdRule:
                             message: File does not match its XSD.
                             schemas:
@@ -655,6 +656,7 @@ components:
                     name: netex-xsd
                     description: Validates the file against its XSD.
                     owner: 2
+                    ownerName: Validering
                     xsdRule:
                         message: File does not match its XSD.
                         schemas:
@@ -940,6 +942,11 @@ components:
                         The id of the owner of the validation rule, set by its first version and the same for every
                          version after it.
                     format: int32
+                ownerName:
+                    readOnly: true
+                    example: Validering
+                    type: string
+                    description: The name of the owner. Set by the server.
                 xsdRule:
                     allOf:
                       - $ref: '#/components/schemas/XsdRule'
@@ -1000,6 +1007,7 @@ components:
                 name: netex-xsd
                 description: Validates the file against its XSD.
                 owner: 2
+                ownerName: Validering
                 xsdRule:
                     message: File does not match its XSD.
                     schemas:
