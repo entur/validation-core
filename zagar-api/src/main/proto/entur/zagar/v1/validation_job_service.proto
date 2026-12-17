@@ -152,9 +152,8 @@ message ListResultsRequest {
   // are camelCase, e.g. "startTime", not the proto's own snake_case field names. Supported fields:
   // startTime (the default), endTime, incomplete, fullResultUrl, worstSeverity. fullResultUrl is only
   // set when `incomplete` is - sorting by it always places a result without one last, regardless of
-  // direction. worstSeverity ascending is the most severe first (CRITICAL, ERROR, WARNING, INFO) and
-  // then results without findings, so "worstSeverity, startTime" lists failing results before passing
-  // ones, the most severe first - a result without one is always last, regardless of direction.
+  // direction. worstSeverity ascending is the most severe first (CRITICAL, ERROR, WARNING, INFO) - a result without
+  // a worstSeverity is always last, regardless of direction.
   string order_by = 4 [(gnostic.openapi.v3.property) = {
     example: {yaml: "\"worstSeverity, startTime\""}
   }];
