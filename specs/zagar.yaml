@@ -219,8 +219,11 @@ paths:
                     A comma-separated list of fields to order by, each optionally suffixed with " desc"
                      for descending order (ascending is the default). See https://google.aip.dev/132. Field names
                      are camelCase, e.g. "startTime", not the proto's own snake_case field names. Supported fields:
-                     startTime (the default), endTime, incomplete, fullResultUrl. The last is only set when
-                     `incomplete` is - sorting by it always places a result without one last, regardless of direction.
+                     startTime (the default), endTime, incomplete, fullResultUrl, worstSeverity. fullResultUrl is only
+                     set when `incomplete` is - sorting by it always places a result without one last, regardless of
+                     direction. worstSeverity ascending is the most severe first (CRITICAL, ERROR, WARNING, INFO) and
+                     then results without findings, so "worstSeverity, startTime" lists failing results before passing
+                     ones, the most severe first - a result without one is always last, regardless of direction.
                 schema:
                     type: string
               - name: shadow
@@ -231,6 +234,15 @@ paths:
                      `shadow_results`.
                 schema:
                     type: boolean
+              - name: filter
+                in: query
+                description: |-
+                    A boolean filter expression restricted to a subset of https://google.aip.dev/160: the `=`
+                     comparator (equality), the `AND`/`OR` logical operators, and parenthesized grouping. Field names
+                     are camelCase, not the proto's own snake_case field names. Supported fields: validationRule.stage,
+                     worstSeverity (enum equality). A restriction naming worstSeverity never matches a result without findings.
+                schema:
+                    type: string
             responses:
                 '200':
                     description: OK
@@ -644,6 +656,18 @@ components:
                     type: string
                     description: The timestamp this rule was finished validating.
                     format: date-time
+                worstSeverity:
+                    enum:
+                      - SEVERITY_UNSPECIFIED
+                      - CRITICAL
+                      - ERROR
+                      - WARNING
+                      - INFO
+                    type: string
+                    description: |-
+                        The most severe finding of this result, unset when it has none. Set by zagar when listing results, and ignored
+                         in a ValidationProgress. A result with CRITICAL, ERROR or WARNING as its worst severity failed.
+                    format: enum
             description: The outcome of running a single validation rule against a
                 delivery.
             example:

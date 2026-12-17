@@ -75,6 +75,9 @@ message RuleResult {
   google.protobuf.Timestamp start_time = 5;
   // The timestamp this rule was finished validating.
   google.protobuf.Timestamp end_time = 6;
+  // The most severe finding of this result, unset when it has none. Set by zagar when listing results, and ignored
+  // in a ValidationProgress. A result with CRITICAL, ERROR or WARNING as its worst severity failed.
+  optional Severity worst_severity = 7;
 }
 
 // A single finding raised while validating a delivery.
