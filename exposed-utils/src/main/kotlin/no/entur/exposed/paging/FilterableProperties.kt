@@ -19,7 +19,8 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
  * (`xsd_rule`/`xpath_rule`/`sql_rule`) is set - see [Builder.oneofKind].
  *
  * Restricted to equality (see [FilterableEnumProperty] for an enum column, [FilterableStringProperty]
- * for a plain string column via [Builder.stringField]) - the subset of https://google.aip.dev/160
+ * for a plain string column via [Builder.stringField], [FilterableWildcardStringProperty] for one that also takes `*`
+ * wildcards via [Builder.wildcardStringField]) - the subset of https://google.aip.dev/160
  * this library supports: `=`, `AND`, `OR`, and parenthesized grouping.
  */
 class FilterableProperties<T : Message> internal constructor(
@@ -59,6 +60,12 @@ class FilterableProperties<T : Message> internal constructor(
             name: String,
             column: Column<String>,
         ): Builder<T> = apply { fields += FilterableStringProperty(pathNamed(name), column) }
+
+        /** A string-typed field's column whose `=` ignores case and takes `*` wildcards - see [FilterableWildcardStringProperty]. */
+        fun wildcardStringField(
+            name: String,
+            column: Column<String>,
+        ): Builder<T> = apply { fields += FilterableWildcardStringProperty(pathNamed(name), column) }
 
         /** An `int32` field backed by an `EntityID<Int>` column, equality-filterable against an integer id - see [FilterableIntIdProperty]. */
         fun intIdField(

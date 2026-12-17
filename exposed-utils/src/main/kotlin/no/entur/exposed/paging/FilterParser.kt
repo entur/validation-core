@@ -14,8 +14,11 @@ import org.jetbrains.exposed.v1.core.or
  * factor      := '(' expression ')' | restriction
  * restriction := fieldPath '=' value
  * fieldPath   := IDENT ('.' IDENT)*
- * value       := IDENT | '-' DIGIT IDENT_CHAR* | '"' (CHAR | '\"' | '\\')* '"'
+ * value       := IDENT | '-' DIGIT IDENT_CHAR* | '"' (CHAR | '\"' | '\\' | '\*')* '"'
  * ```
+ * An unescaped `*` in a quoted value is a wildcard on a property that supports it (see [Filterable.wildcardCondition]),
+ * and an ordinary character on any other.
+ *
  * `AND`/`OR` are case-sensitive bare words, per spec. Following AIP-160's own precedence, `OR`
  * binds *tighter* than `AND` (the opposite of most languages): `a = X AND b = Y OR b = Z` means
  * `a = X AND (b = Y OR b = Z)`.
@@ -71,7 +74,7 @@ internal class FilterParser<T : Message>(
         require(value.type == TokenType.IDENT || value.type == TokenType.STRING) {
             "Invalid filter: expected a value after '${field.text} =' at position ${value.start}"
         }
-        return filterableProperties.byName(field.text).equalCondition(value.text)
+        return filterableProperties.byName(field.text).wildcardCondition(value.segments)
     }
 
     private fun peekIs(type: TokenType): Boolean = position < tokens.size && tokens[position].type == type
@@ -97,25 +100,35 @@ internal class FilterParser<T : Message>(
         val type: TokenType,
         val text: String,
         val start: Int,
+        /** [text] split at each wildcard `*`; just [text] when there is none. */
+        val segments: List<String> = listOf(text),
     )
 
     private companion object {
         fun isIdentChar(c: Char): Boolean = c.isLetterOrDigit() || c == '_' || c == '.'
 
         /**
-         * Reads the quoted string opening at [start] and returns its unescaped value and the index just past its
-         * closing quote. Only `\"` and `\\` are valid escapes; any other backslash sequence is rejected.
+         * Reads the quoted string opening at [start] and returns its unescaped value, split at each unescaped `*`, and the
+         * index just past its closing quote. Only `\"`, `\\` and `\*` are valid escapes; any other backslash sequence is
+         * rejected.
          */
         fun readQuoted(
             input: String,
             start: Int,
-        ): Pair<String, Int> {
-            val value = StringBuilder()
+        ): Pair<List<String>, Int> {
+            val segments = mutableListOf<String>()
+            val segment = StringBuilder()
             var i = start + 1
             while (i < input.length) {
                 when (val c = input[i]) {
                     '"' -> {
-                        return value.toString() to i + 1
+                        return segments + segment.toString() to i + 1
+                    }
+
+                    '*' -> {
+                        segments += segment.toString()
+                        segment.clear()
+                        i++
                     }
 
                     '\\' -> {
@@ -123,15 +136,15 @@ internal class FilterParser<T : Message>(
                             "Invalid filter: unterminated string starting at position $start"
                         }
                         val escaped = input[i + 1]
-                        require(escaped == '"' || escaped == '\\') {
+                        require(escaped == '"' || escaped == '\\' || escaped == '*') {
                             "Invalid filter: unknown escape '\\$escaped' at position $i"
                         }
-                        value.append(escaped)
+                        segment.append(escaped)
                         i += 2
                     }
 
                     else -> {
-                        value.append(c)
+                        segment.append(c)
                         i++
                     }
                 }
@@ -165,8 +178,8 @@ internal class FilterParser<T : Message>(
                     }
 
                     c == '"' -> {
-                        val (value, end) = readQuoted(input, i)
-                        tokens += Token(TokenType.STRING, value, i)
+                        val (segments, end) = readQuoted(input, i)
+                        tokens += Token(TokenType.STRING, segments.joinToString("*"), i, segments)
                         i = end
                     }
 

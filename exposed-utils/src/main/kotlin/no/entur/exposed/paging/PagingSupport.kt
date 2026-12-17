@@ -38,7 +38,8 @@ object PagingSupport {
 
     /**
      * Parses `filter` into the `WHERE` condition it describes, restricted to a subset of
-     * https://google.aip.dev/160: `=` (enum equality), `AND`/`OR`, and parenthesized grouping. A
+     * https://google.aip.dev/160: `=` (equality, with `*` wildcards on a
+     * [FilterableWildcardStringProperty]), `AND`/`OR`, and parenthesized grouping. A
      * blank or null [filter] matches every row.
      *
      * @throws IllegalArgumentException if [filter] is malformed, names an unsupported field, or

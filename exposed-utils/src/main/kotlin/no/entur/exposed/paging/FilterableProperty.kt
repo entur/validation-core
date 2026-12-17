@@ -19,6 +19,14 @@ interface Filterable<T : Message> {
      * @throws IllegalArgumentException if [value] isn't one of this field's allowed values.
      */
     fun equalCondition(value: String): Op<Boolean>
+
+    /**
+     * The `=` comparator for a value with `*` wildcards: [segments] is the value split at each of them, so a value with
+     * none is a single segment. By default a `*` is an ordinary character, compared by [equalCondition].
+     *
+     * @throws IllegalArgumentException if the value isn't one of this field's allowed values.
+     */
+    fun wildcardCondition(segments: List<String>): Op<Boolean> = equalCondition(segments.joinToString("*"))
 }
 
 /**

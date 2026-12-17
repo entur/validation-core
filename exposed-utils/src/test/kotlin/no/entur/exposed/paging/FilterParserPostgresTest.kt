@@ -5,6 +5,7 @@ import io.r2dbc.spi.ConnectionFactoryOptions
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import no.entur.exposed.testfixtures.v1.Widget
 import no.entur.exposed.testfixtures.v1.WidgetStatus
 import org.jetbrains.exposed.v1.core.vendors.PostgreSQLDialect
 import org.jetbrains.exposed.v1.r2dbc.R2dbcDatabase
@@ -167,6 +168,44 @@ internal class FilterParserPostgresTest {
         }
 
     @Test
+    fun `a plain string field takes a star literally`() =
+        runTest {
+            insertNamed("a*e")
+
+            assertEquals(setOf("a*e"), namesMatching("name = \"a*e\""))
+            assertEquals(setOf("a*e"), namesMatching("name = \"a\\*e\""))
+        }
+
+    @Test
+    fun `a star in a wildcard field's value matches any text, ignoring case`() =
+        runTest {
+            assertEquals(setOf("active-inactive", "inactive-inactive"), wildcardMatches("*E-INACT*"))
+            assertEquals(setOf("active-active", "active-inactive"), wildcardMatches("active*"))
+            assertEquals(setOf("active-inactive", "inactive-inactive"), wildcardMatches("*-inactive"))
+            assertEquals(setOf("active-inactive"), wildcardMatches("active*inactive"))
+            assertEquals(4, wildcardMatches("*").size)
+        }
+
+    @Test
+    fun `without a star, a wildcard field's whole value must match`() =
+        runTest {
+            assertEquals(setOf("active-active"), wildcardMatches("ACTIVE-active"))
+            assertEquals(emptySet<String>(), wildcardMatches("active"))
+        }
+
+    @Test
+    fun `only an unescaped star is a wildcard`() =
+        runTest {
+            listOf("LINE_1", "LINE-1", "100% ok", "100 ok", "ab\\c", "x*y", "x-y").forEach { insertNamed(it) }
+
+            assertEquals(setOf("LINE_1"), wildcardMatches("*line_1*"))
+            assertEquals(setOf("100% ok"), wildcardMatches("*100%*"))
+            assertEquals(setOf("x*y"), wildcardMatches("*x\\*y*"))
+            // An escaped backslash followed by a wildcard, not an escaped star.
+            assertEquals(setOf("ab\\c"), wildcardMatches("ab\\\\*"))
+        }
+
+    @Test
     fun `a string-field restriction composes with an enum one via AND`() =
         runTest {
             val names = namesMatching("name = \"active-inactive\" AND status = WIDGET_STATUS_ACTIVE")
@@ -220,11 +259,24 @@ internal class FilterParserPostgresTest {
         }
     }
 
-    private suspend fun namesMatching(filter: String): Set<String> =
+    /** The names matching [value], as written between the quotes, on a wildcard field. */
+    private suspend fun wildcardMatches(value: String): Set<String> =
+        namesMatching(
+            "name = \"$value\"",
+            FilterableProperties
+                .builder<Widget>(Widget.getDescriptor())
+                .wildcardStringField("name", WidgetTable.name)
+                .build(),
+        )
+
+    private suspend fun namesMatching(
+        filter: String,
+        properties: FilterableProperties<Widget> = WIDGET_FILTERABLE_PROPERTIES,
+    ): Set<String> =
         suspendTransaction(db = database) {
             WidgetTable
                 .selectAll()
-                .where { PagingSupport.parseFilter(filter, WIDGET_FILTERABLE_PROPERTIES) }
+                .where { PagingSupport.parseFilter(filter, properties) }
                 .toList()
                 .map { it[WidgetTable.name] }
                 .toSet()
