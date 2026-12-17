@@ -187,6 +187,32 @@ internal class FilterParserPostgresTest {
         }
 
     @Test
+    fun `a wildcard field ignores case beyond ASCII`() =
+        runTest {
+            insertNamed("Østfold linje")
+
+            assertEquals(setOf("Østfold linje"), wildcardMatches("øSTFOLD*"))
+        }
+
+    /** Turkish lowercases `I` to a dotless `ı`, where the JVM gives `i`. */
+    @Test
+    fun `a wildcard field's value is compared by the column's own casing rules`() =
+        runTest {
+            insertNamed("LINE I")
+            suspendTransaction(db = database) {
+                exec("""ALTER TABLE ${WidgetTable.tableName} ALTER COLUMN name TYPE VARCHAR(255) COLLATE "tr-x-icu"""")
+            }
+            try {
+                assertEquals(setOf("LINE I"), wildcardMatches("LINE I"))
+                assertEquals(setOf("LINE I"), wildcardMatches("*lıne*"))
+            } finally {
+                suspendTransaction(
+                    db = database,
+                ) { exec("""ALTER TABLE ${WidgetTable.tableName} ALTER COLUMN name TYPE VARCHAR(255) COLLATE "default"""") }
+            }
+        }
+
+    @Test
     fun `without a star, a wildcard field's whole value must match`() =
         runTest {
             assertEquals(setOf("active-active"), wildcardMatches("ACTIVE-active"))

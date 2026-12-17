@@ -3,10 +3,10 @@ package no.entur.exposed.paging
 import com.google.protobuf.Descriptors.FieldDescriptor
 import com.google.protobuf.Message
 import org.jetbrains.exposed.v1.core.Column
-import org.jetbrains.exposed.v1.core.LikePattern
+import org.jetbrains.exposed.v1.core.ComparisonOp
+import org.jetbrains.exposed.v1.core.Expression
 import org.jetbrains.exposed.v1.core.Op
-import org.jetbrains.exposed.v1.core.like
-import org.jetbrains.exposed.v1.core.lowerCase
+import org.jetbrains.exposed.v1.core.stringParam
 
 /**
  * [FilterableProperty] for a singular string column whose `=` ignores case and takes `*` as a wildcard for any text,
@@ -30,13 +30,21 @@ class FilterableWildcardStringProperty<T : Message> internal constructor(
     override fun wildcardCondition(segments: List<String>): Op<Boolean> {
         val pattern =
             segments.joinToString("%") { segment ->
-                segment.lowercase().replace(LIKE_SPECIAL_CHARACTER) { "$LIKE_ESCAPE${it.value}" }
+                segment.replace(LIKE_SPECIAL_CHARACTER) { "\\${it.value}" }
             }
-        return column.lowerCase() like LikePattern(pattern, LIKE_ESCAPE)
+        return ILikeOp(column, stringParam(pattern))
     }
 
+    /**
+     * Postgres' `ILIKE`, with its default escape character `\`. Unlike `LOWER(column) LIKE` a value lowercased here, it
+     * applies the column's own casing rules to both sides.
+     */
+    private class ILikeOp(
+        column: Expression<String>,
+        pattern: Expression<String>,
+    ) : ComparisonOp(column, pattern, "ILIKE")
+
     private companion object {
-        const val LIKE_ESCAPE = '\\'
         val LIKE_SPECIAL_CHARACTER = Regex("""[\\%_]""")
     }
 }
