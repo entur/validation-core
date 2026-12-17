@@ -9,8 +9,9 @@ import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.stringParam
 
 /**
- * [FilterableProperty] for a singular string column whose `=` ignores case and takes `*` as a wildcard for any text,
- * none included: `"*journey*"` is "contains", `"journey*"` is "starts with". Without a `*` the whole value must match.
+ * [FilterableProperty] for a singular string column whose `=` is always an `ILIKE`, with or without a wildcard, so it
+ * always ignores case. Each `*` becomes a `%`, matching any text, none included: `"*journey*"` is
+ * `ILIKE '%journey%'`, `"journey*"` is `ILIKE 'journey%'` and `"journey"` is `ILIKE 'journey'`.
  */
 class FilterableWildcardStringProperty<T : Message> internal constructor(
     path: List<FieldDescriptor>,
