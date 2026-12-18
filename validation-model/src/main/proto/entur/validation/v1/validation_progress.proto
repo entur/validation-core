@@ -75,7 +75,11 @@ message RuleResult {
   google.protobuf.Timestamp start_time = 5;
   // The timestamp this rule was finished validating.
   google.protobuf.Timestamp end_time = 6;
-  // The most severe finding of this result, unset when it has none.
+  // The most severe finding of this result. Computed and set by zagar when it lists results (`ListResults`),
+  // where it is unset only when the result has no findings. Producers don't set it in a ValidationProgress
+  // and zagar ignores it there: in `results` and `shadow_results` it can be unset although `messages` has
+  // findings, so it says nothing about them. A result with CRITICAL, ERROR or WARNING as its worst severity
+  // failed.
   optional Severity worst_severity = 7;
 }
 
