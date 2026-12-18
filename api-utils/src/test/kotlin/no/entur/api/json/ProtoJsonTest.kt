@@ -2,9 +2,12 @@ package no.entur.api.json
 
 import com.google.protobuf.Message
 import no.entur.api.testfixtures.v1.Part
+import no.entur.api.testfixtures.v1.Strict
 import no.entur.api.testfixtures.v1.Widget
 import no.entur.api.testfixtures.v1.WidgetStatus
 import no.entur.api.testfixtures.v1.part
+import no.entur.api.testfixtures.v1.strict
+import no.entur.api.testfixtures.v1.strictChild
 import no.entur.api.testfixtures.v1.widget
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -82,6 +85,53 @@ internal class ProtoJsonTest {
         val exception = assertThrows(DecodingException::class.java) { decode("{not json", Part::class.java) }
         assertTrue(exception.message!!.contains("Part"))
     }
+
+    @Test
+    fun `REQUIRED fields are written with their default values while other defaults are omitted`() {
+        val json = encode(strict { optionalCount = 0 }, Strict::class.java)
+
+        assertEquals(
+            """{"requiredCount":0,"requiredName":"","requiredStatus":"WIDGET_STATUS_UNSPECIFIED","requiredTags":[],"requiredLabels":{}}""",
+            compact(json),
+        )
+    }
+
+    @Test
+    fun `a REQUIRED field in a nested message is written, and one in a repeated element too`() {
+        val message =
+            strict {
+                child = strictChild { optionalId = 7 }
+                children += strict { requiredName = "x" }
+            }
+
+        val json = compact(encode(message, Strict::class.java))
+
+        assertTrue(json.contains(""""child":{"requiredId":"0","optionalId":"7"}"""), json)
+        assertTrue(json.contains(""""children":[{"requiredCount":0,"requiredName":"x","""), json)
+    }
+
+    @Test
+    fun `a REQUIRED field on a message used as a map value is written for each entry`() {
+        val message = strict { childrenByKey["a"] = strictChild { optionalId = 3 } }
+
+        val json = compact(encode(message, Strict::class.java))
+
+        assertTrue(json.contains(""""childrenByKey":{"a":{"requiredId":"0","optionalId":"3"}}"""), json)
+    }
+
+    @Test
+    fun `a message type with no REQUIRED fields prints without defaults`() {
+        assertEquals("{}", compact(encode(widget { }, Widget::class.java)))
+    }
+
+    @Test
+    fun `encoding several message types in turn keeps each type's own printer`() {
+        assertEquals("{}", compact(encode(widget { }, Widget::class.java)))
+        assertTrue(encode(strict { }, Strict::class.java).contains("requiredCount"))
+        assertEquals("{}", compact(encode(widget { }, Widget::class.java)))
+    }
+
+    private fun compact(json: String): String = json.replace(Regex("\\s+"), "")
 
     private fun <T : Message> roundTrip(
         message: T,

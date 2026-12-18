@@ -1,6 +1,8 @@
 syntax = "proto3";
 package no.entur.api.testfixtures.v1;
 
+import "google/api/field_behavior.proto";
+
 option java_multiple_files = true;
 option java_package = "no.entur.api.testfixtures.v1";
 
@@ -22,4 +24,26 @@ enum WidgetStatus {
 
 message Part {
   string label = 1;
+}
+
+// Exercises REQUIRED-field defaults: each required kind next to an optional counterpart, a nested
+// message carrying its own required field, and a self-referencing type.
+message Strict {
+  int32 required_count = 1 [(google.api.field_behavior) = REQUIRED];
+  string required_name = 2 [(google.api.field_behavior) = REQUIRED];
+  WidgetStatus required_status = 3 [(google.api.field_behavior) = REQUIRED];
+  repeated string required_tags = 4 [(google.api.field_behavior) = REQUIRED];
+  int32 optional_count = 5;
+  string optional_name = 6;
+  repeated string optional_tags = 7;
+  map<string, string> optional_labels = 8;
+  StrictChild child = 9;
+  repeated Strict children = 10;
+  map<string, string> required_labels = 11 [(google.api.field_behavior) = REQUIRED];
+  map<string, StrictChild> children_by_key = 12;
+}
+
+message StrictChild {
+  int64 required_id = 1 [(google.api.field_behavior) = REQUIRED];
+  int64 optional_id = 2;
 }
