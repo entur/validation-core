@@ -65,7 +65,7 @@ private fun requiredFields(root: Descriptor): Set<FieldDescriptor> {
  * other count rather than emit a JSON stream. Also serves `application/problem+json` for
  * [no.entur.http.proto.v1.ProblemDetail].
  *
- * Default values (`0`, `""`, empty list, zero enum) are omitted, except for fields annotated
+ * Default values (`0`, `""`, empty list or map, zero enum) are omitted, except for fields annotated
  * `(google.api.field_behavior) = REQUIRED`, which are always written.
  */
 class ProtoJsonEncoder : AbstractEncoder<Message>(MediaType.APPLICATION_JSON, MediaType.APPLICATION_PROBLEM_JSON) {
