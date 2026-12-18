@@ -1,7 +1,7 @@
 /**
  * Convention plugin for a module whose only `.proto` files are test fixtures under `src/test/proto`.
  * The module also needs a `buf.gen.yaml` and an entry in root `buf.yaml` with the pared-down
- * `lint.use: [STANDARD]`, `breaking.use: []` override.
+ * `lint.use: [STANDARD]`, `breaking.ignore` of its own path override.
  */
 
 plugins {

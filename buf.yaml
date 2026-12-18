@@ -22,19 +22,22 @@ modules:
       use:
         - STANDARD
     breaking:
-      use: []
+      ignore:
+        - proto-utils/src/test/proto
   - path: api-utils/src/test/proto
     lint:
       use:
         - STANDARD
     breaking:
-      use: []
+      ignore:
+        - api-utils/src/test/proto
   - path: exposed-utils/src/test/proto
     lint:
       use:
         - STANDARD
     breaking:
-      use: []
+      ignore:
+        - exposed-utils/src/test/proto
 deps:
   - buf.build/googleapis/googleapis
   - buf.build/gnostic/gnostic

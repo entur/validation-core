@@ -78,7 +78,7 @@ https://github.com/entur/ai/blob/main/AGENTS.md
   `modules:` (buf's PACKAGE_DIRECTORY_MATCH rule and its `google.api.field_behavior` dependency
   resolution both need workspace membership to work at all), each with the same pared-down
   per-module override - `lint.use: [STANDARD]` only (no COMMENTS, no UNARY_RPC) and
-  `breaking.use: []` - since these are internal fixtures with no compatibility guarantee, not a
+  `breaking.ignore` of its own path - since these are internal fixtures with no compatibility guarantee, not a
   published contract. Don't widen that override without a reason; don't add `except` entries to
   work around a real lint failure - fix the `.proto` instead (see the `ENUM_VALUE_PREFIX` fix in its
   git history for why: excepting a rule some existing code violates just spreads that violation

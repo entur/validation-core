@@ -59,9 +59,10 @@ jobs:
           fi
 
       - name: buf breaking
-        # No-ops on a push to main. Skip with the 'buf-breaking-change' label when the
+        # PR-only: on a push to main the baseline is main itself, so a PR merged moments earlier
+        # shows up as spurious deletions. Skip with the 'buf-breaking-change' label when the
         # break is intentional and consumers are coordinated.
-        if: steps.buf-breaking-label.outputs.skip != 'true'
+        if: github.event_name == 'pull_request' && steps.buf-breaking-label.outputs.skip != 'true'
         uses: bufbuild/buf-breaking-action@v1
         with:
           input: "."
