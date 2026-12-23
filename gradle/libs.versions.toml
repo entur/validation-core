@@ -1,7 +1,7 @@
 [versions]
 kotlin = "2.5.0"
 protobuf = "4.37.0"
-proto-google-common-protos = "2.83.0"
+proto-google-common-protos = "2.84.0"
 # Only the hand-written modules need this stack: the Spring Boot BOM (api-utils, exposed-utils,
 # kafka-utils), Exposed and coroutines (exposed-utils) and ktlint (all four) - the schema modules are
 # plain protobuf message/schema libraries. Kept aligned with the team-validering services' own catalogs.
