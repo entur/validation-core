@@ -11,5 +11,5 @@ class DatasetTooLargeException(
  */
 class CorruptDatasetException(
     message: String,
-    cause: Throwable,
+    cause: Throwable? = null,
 ) : RuntimeException(message, cause)

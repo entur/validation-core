@@ -56,7 +56,8 @@ class XmlDatasetReader(
 
         // `use` rather than closeEntry() in a finally: closing the archive on the way out abandons
         // the current member, where closeEntry() would inflate the rest of it first (see below).
-        ZipInputStream(stream).use { zip ->
+        val source = ZipTail(stream)
+        ZipInputStream(source).use { zip ->
             while (true) {
                 val entry = nextEntry(zip) ?: break
                 if (++members > maxMembers) {
@@ -82,6 +83,27 @@ class XmlDatasetReader(
                 // member, so what's left is drained through the same budget here.
                 totalBytes += body.drain()
             }
+            requireWholeArchive(source, members)
+        }
+    }
+
+    /**
+     * Rejects an archive that stopped early. [ZipInputStream] gives no next entry at the end of an archive, but
+     * also for bytes that are no zip and for a header cut short; only a whole archive has an end record, and
+     * it lists no more members than were read.
+     */
+    private fun requireWholeArchive(
+        source: ZipTail,
+        members: Int,
+    ) {
+        if (!source.readToEnd(maxTotalBytes)) {
+            throw DatasetTooLargeException("Dataset has more than $maxTotalBytes bytes after its last entry")
+        }
+        val listed = source.listedMembers() ?: throw CorruptDatasetException("Dataset is not a whole zip archive: it has no end record")
+        if (listed > members) {
+            throw CorruptDatasetException(
+                "Dataset is not a readable zip archive: it lists $listed entries, but only $members could be read",
+            )
         }
     }
 

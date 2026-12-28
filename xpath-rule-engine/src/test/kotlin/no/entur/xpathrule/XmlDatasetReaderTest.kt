@@ -235,6 +235,57 @@ class XmlDatasetReaderTest {
     }
 
     @Test
+    fun `should reject a zip that is not an archive instead of reading it as an empty dataset`() {
+        for (body in listOf("", "not a zip", "x".repeat(100_000))) {
+            assertThrows<CorruptDatasetException> { collect("dataset.zip", body.byteInputStream()) }
+        }
+    }
+
+    @Test
+    fun `should reject an archive cut off in the header of any member`() {
+        val whole = zipOf("first.xml" to "<a/>", "second.xml" to "<b/>").readBytes()
+        val headers = whole.indices.filter { i -> whole.startsWith(LOCAL_HEADER, i) }
+
+        assertEquals(2, headers.size)
+        for (header in headers) {
+            assertThrows<CorruptDatasetException> { collect("dataset.zip", ByteArrayInputStream(whole.copyOf(header + 10))) }
+        }
+    }
+
+    @Test
+    fun `should reject an archive whose later member has a damaged header`() {
+        val whole = zipOf("first.xml" to "<a/>", "second.xml" to "<b/>").readBytes()
+        whole[whole.indices.last { i -> whole.startsWith(LOCAL_HEADER, i) }] = 0
+
+        assertThrows<CorruptDatasetException> { collect("dataset.zip", ByteArrayInputStream(whole)) }
+    }
+
+    @Test
+    fun `should accept an archive with a comment after its end record`() {
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { zip ->
+            zip.setComment("c".repeat(60_000))
+            zip.putNextEntry(ZipEntry("line.xml"))
+            zip.write("<a/>".toByteArray())
+            zip.closeEntry()
+        }
+
+        assertEquals(listOf("line.xml" to "<a/>"), collect("dataset.zip", ByteArrayInputStream(bytes.toByteArray())))
+    }
+
+    @Test
+    fun `should accept an archive with more members than its end record can count`() {
+        val zip = zipOf(*Array(66_000) { "$it.txt" to "" }, "line.xml" to "<a/>")
+
+        assertEquals(listOf("line.xml" to "<a/>"), collect("dataset.zip", zip))
+    }
+
+    private fun ByteArray.startsWith(
+        prefix: ByteArray,
+        offset: Int,
+    ) = offset + prefix.size <= size && prefix.indices.all { this[offset + it] == prefix[it] }
+
+    @Test
     fun `should reach later entries when the caller stops reading one early`() {
         val seen = mutableListOf<String>()
         val zip = zipOf("first.xml" to "x".repeat(8 * 1024), "second.xml" to "<b/>")
@@ -319,6 +370,7 @@ class XmlDatasetReaderTest {
     private companion object {
         /** Past the 30-byte local file header plus the entry name. */
         const val PAYLOAD_OFFSET = 64
+        val LOCAL_HEADER = byteArrayOf(0x50, 0x4B, 0x03, 0x04)
         const val SEED = 20260916L
         const val ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
     }
