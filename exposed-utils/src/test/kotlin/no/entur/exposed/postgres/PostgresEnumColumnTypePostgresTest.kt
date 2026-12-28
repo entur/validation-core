@@ -43,6 +43,14 @@ internal class PostgresEnumColumnTypePostgresTest {
         }
 
     @Test
+    fun `nonNullValueToString casts the literal to the enum type`() =
+        runTest {
+            val literal = suspendTransaction(db = database) { StatusTable.status.columnType.nonNullValueToString("ALPHA") }
+
+            assertEquals("'ALPHA'::my_status", literal)
+        }
+
+    @Test
     fun `an insert with a value outside labels fails before reaching the database`() {
         val exception =
             assertThrows(IllegalArgumentException::class.java) {
