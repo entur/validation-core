@@ -273,6 +273,9 @@ same version of this module, so upgrade misharum and kusu together. It brings th
 it: don't declare `duckdb_jdbc` in the service. DuckDB's native library needs glibc, so the runtime
 image can't be Alpine.
 
+Each rule's query is limited to 30 seconds, or the `queryTimeoutSeconds` the engine is built with.
+A rule that runs longer is `NotRun` with `timedOut` set, which tells it apart from one that can't run.
+
 `overrides`, `query` and `run`'s `onRow` are for testing rules: running them on changed data,
 exploring the snapshot, and getting every violating id.
 

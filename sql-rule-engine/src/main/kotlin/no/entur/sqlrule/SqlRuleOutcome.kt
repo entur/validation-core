@@ -14,9 +14,13 @@ sealed interface SqlRuleOutcome {
         val locations: List<SqlRuleLocation> = emptyList(),
     ) : SqlRuleOutcome
 
-    /** The rule never reached a verdict: SQL DuckDB rejects, a timeout, or a context with no snapshot. */
+    /**
+     * The rule never reached a verdict: SQL DuckDB rejects, a timeout, or a context with no snapshot.
+     * [timedOut] tells a rule that ran past the engine's time limit from one that can't run at all.
+     */
     data class NotRun(
         val reason: String?,
+        val timedOut: Boolean = false,
     ) : SqlRuleOutcome
 }
 
