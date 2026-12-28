@@ -18,7 +18,7 @@ Several Gradle modules, each published as its own Maven artifact, sharing one ve
 | [`kittum-query-api`](kittum-query-api) | `entur.kittum.query.v1` | `no.entur.validation:kittum-query-api` | Kittum's read-only query API for runtime consumers such as misharum. The frontend-facing `entur.kittum.v1` API is owned by `entur/kittum`. |
 | [`zagar-api`](zagar-api) | `entur.zagar.v1` | `no.entur.validation:zagar-api` | Zagar's gRPC/REST service definitions and their Request/Response messages. |
 | [`ishum-api`](ishum-api) | `entur.ishum.v1` | `no.entur.validation:ishum-api` | Ishum's gRPC/REST service definitions and their Request/Response messages. |
-| [`grpc-openapi-plugin`](grpc-openapi-plugin) | — (Gradle plugin `no.entur.validation.grpc-openapi`) | `no.entur.validation:grpc-openapi-plugin` | buf codegen plus the augmented OpenAPI spec (failure responses, examples, `ProblemDetail`, required and `minItems` on query parameters) for a gRPC module with `google.api.http` bindings. Used by this repo's API modules and published so a service that owns its own protos can apply it too. Runs `buf` and `protoc` from the PATH or mise, and otherwise fetches the versions pinned in the workspace's `.mise.toml` (buf checked against a pinned SHA-256), so a bare CI runner needs no setup. A separate included build, versioned and published with the rest. |
+| [`grpc-openapi-plugin`](grpc-openapi-plugin) | — (Gradle plugin `no.entur.validation.grpc-openapi`) | `no.entur.validation:grpc-openapi-plugin` | Two plugins; `no.entur.validation.openapi-permissions` adds [permissions](#documenting-permissions) to a service's specs. `grpc-openapi` is buf codegen plus the augmented OpenAPI spec (failure responses, examples, `ProblemDetail`, required and `minItems` on query parameters) for a gRPC module with `google.api.http` bindings. Used by this repo's API modules and published so a service that owns its own protos can apply it too. Runs `buf` and `protoc` from the PATH or mise, and otherwise fetches the versions pinned in the workspace's `.mise.toml` (buf checked against a pinned SHA-256), so a bare CI runner needs no setup. A separate included build, versioned and published with the rest. |
 | [`proto-utils`](proto-utils) | — (hand-written, not proto-generated) | `no.entur.validation:proto-utils` | Domain-agnostic proto/HTTP plumbing (update masks, id checks, oneof serialization, timestamps, schema-registry sanitizing). See "Non-schema modules" below. |
 | [`exposed-utils`](exposed-utils) | — (hand-written, not proto-generated) | `no.entur.validation:exposed-utils` | Persistence support for the Exposed SQL library (ETag concurrency, cursor paging) built on `proto-utils`. See "Non-schema modules" below. |
 | [`api-utils`](api-utils) | — (hand-written, not proto-generated) | `no.entur.validation:api-utils` | Spring WebFlux/Security support (protobuf-JSON codecs, `ProblemDetail` error mapping, OpenAPI spec serving, content negotiation, audience-validation and method-security configuration) for services built on this schema. See "Non-schema modules" below. |
@@ -127,6 +127,56 @@ Copy the pattern from [`zagar-api`](zagar-api):
    `gha-api` `path` input takes no globs, so each spec needs its own entry.
 5. Commit the spec the first build produces, and add the module to the Modules table at the top.
 
+### Documenting permissions
+
+The specs in [`specs/`](specs) are base specs without permissions: which permission an operation
+requires is decided by the service's code, which this repository can't see. A service adds
+`x-entur-permissions` ([API guidelines 2.3.3](https://entur.github.io/api-guidelines/#233-documenting-permissions-for-partner-endpoints))
+with the `no.entur.validation.openapi-permissions` plugin, published with
+[`grpc-openapi-plugin`](grpc-openapi-plugin). The service needs `api-utils`, `kotlin-reflect` and
+kotlinx-coroutines on its runtime classpath.
+
+```kotlin
+plugins {
+    id("no.entur.validation.openapi-permissions") version "<validation-core version>"
+}
+
+openApiPermissions {
+    basePackage = "no.entur.zagar"
+    specs {
+        register("zagar") {
+            source = layout.buildDirectory.file("generated-openapi/zagar.yaml") // without permissions
+            target = layout.projectDirectory.file("specs/zagar.yaml") // committed
+        }
+    }
+}
+```
+
+Every build rewrites the targets. The permissions come from the controllers' annotations:
+
+- `@PreAuthorize("hasPermission('validation-jobs', 'les')")`, on the method or its class, and `and`/`or`
+  of such calls, need nothing more.
+- `@PreAuthorize("@bean.method(authentication, #id, 'endre')")` takes them from
+  `@EnturPermissions` (package `no.entur.api.openapi.permissions`) on `method`, where `{access}` stands
+  for the literal passed for the parameter `access`:
+
+  ```kotlin
+  @EnturPermissions(EnturPermissionsValue("validation-rules:{access}"), description = "Or as the rule's owner.")
+  fun forRule(authentication: Authentication, ruleUuid: UUID, access: String): Mono<Boolean>
+  ```
+
+- `@EnturPermissions` with a value on the controller method replaces what `@PreAuthorize` gives, for
+  checks made in code. A `description` there replaces the other descriptions.
+
+The build fails when an operation in a spec has no controller method, a route is in none of the specs,
+an operation is in two specs or has two routes, or a permission can't be resolved. List an exception,
+such as a public endpoint, in `exemptOperations` (`"GET /path"`); `GET /v3/api-docs` always is one.
+
+A service that also applies `no.entur.validation.grpc-openapi` to its own `.proto` files gives this
+plugin `augmentOpenApi`'s output as `source` and a file under `build/` as `target`, and points
+`grpcOpenApiModule.specSource` at that file. The permissions plugin orders the two plugins' tasks: it runs after
+`augmentOpenApi` and before `copyOpenApiSpec`.
+
 ## Non-schema modules
 
 A few modules contain hand-written Kotlin instead of `.proto` files. They hold shared code that the
@@ -136,7 +186,7 @@ validation services would otherwise each write themselves.
 |--------|-----------|-------------|
 | `proto-utils` | Working with protobuf messages in a REST API | `UpdateMaskSupport` (PATCH with `update_mask`), `IdentifierSupport` (body id must match path id), `OneofSerialization`, `ProtoTimestamps`, `SchemaRegistrySanitizer`, `ConflictException`/`ElementNotFoundException` |
 | `exposed-utils` | Storing those messages in Postgres with the Exposed SQL library | `ConcurrencySupport` (ETag/`If-Match`), `PagingSupport` + `SortableProperties` (`order_by` and cursor paging), `PostgresEnumColumnType` |
-| `api-utils` | Spring WebFlux REST services | Protobuf JSON codecs, `ApiExceptionHandler` (exceptions to `ProblemDetail`), `OpenApiController` (serves the spec), `AudienceValidationGuard`, `MethodSecurityConfig` |
+| `api-utils` | Spring WebFlux REST services | Protobuf JSON codecs, `ApiExceptionHandler` (exceptions to `ProblemDetail`), `OpenApiController` (serves the spec), `AudienceValidationGuard`, `MethodSecurityConfig`, `@EnturPermissions` (see [Documenting permissions](#documenting-permissions)) |
 | `kafka-utils` | Kafka producers and listeners | Tracing interceptors, dead-lettering, client config (`KafkaClientProperties`, `KafkaSasl`, `singleRecordContainerFactory`), `sanitizeForLog`, `RegistrySanitizedSchema` (see below) |
 | `gcs-utils` | Reading and polling objects in Google Cloud Storage | `parseGcsUri`, `readIfChanged`/`newest`/`listGenerations`/`deletePrefix`, `GcsFile`, `asGenerationInstant` |
 | `sql-rule-engine` | Running SQL rules over the datalake's Parquet | `SqlRuleEngine` (`withDatalake`, `contextsOf`), `SqlRuleOutcome`, `DatalakeSnapshot` |

@@ -19,7 +19,9 @@ version =
             },
         ).get()
 
-description = "Gradle plugin no.entur.validation.grpc-openapi: buf codegen plus the augmented OpenAPI spec for a gRPC module with google.api.http bindings."
+description =
+    "Gradle plugins no.entur.validation.grpc-openapi (buf codegen plus the augmented OpenAPI spec for a gRPC module " +
+        "with google.api.http bindings) and no.entur.validation.openapi-permissions (x-entur-permissions in a service's specs)."
 
 repositories {
     mavenCentral()

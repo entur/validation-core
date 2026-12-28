@@ -1,5 +1,5 @@
-description = "Spring WebFlux/Security support (OpenAPI spec serving, content negotiation, " +
-    "audience-validation, method-security configuration, protobuf-JSON codecs and ProblemDetail " +
+description = "Spring WebFlux/Security support (OpenAPI spec serving and permissions, content " +
+    "negotiation, audience-validation, method-security configuration, protobuf-JSON codecs and ProblemDetail " +
     "error mapping) shared by validation-platform services."
 
 plugins {
@@ -18,7 +18,7 @@ dependencies {
     api("org.springframework.boot:spring-boot-starter-webflux")
     // MethodSecurityConfig's @EnableReactiveMethodSecurity.
     implementation("org.springframework.security:spring-security-config")
-    // YamlJsonConverter's YAML<->JSON conversion.
+    // YamlJsonConverter's YAML<->JSON conversion, and PermissionRouteReader's output.
     implementation("tools.jackson.dataformat:jackson-dataformat-yaml")
     // `api`: EnturAuthProperties is in AudienceValidationGuard's public constructor.
     api(libs.entur.oidc.rs.webflux.config)
@@ -26,6 +26,9 @@ dependencies {
     api(project(":proto-utils"))
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    // For the parameter names `{placeholders}` in @EnturPermissions refer to; the services have both already.
+    testImplementation("org.jetbrains.kotlin:kotlin-reflect")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-reactor")
     testImplementation("org.springframework.boot:spring-boot-starter-webflux-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }

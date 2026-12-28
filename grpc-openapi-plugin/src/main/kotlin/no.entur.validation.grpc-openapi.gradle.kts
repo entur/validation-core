@@ -29,6 +29,10 @@ interface GrpcOpenApiModuleExtension {
     // The proto directories of the other workspace modules this module imports from (e.g. http-model).
     // Only used to re-run generation when one of them changes.
     val importProtoDirs: ConfigurableFileCollection
+
+    // What copyOpenApiSpec commits. Defaults to augmentOpenApi's output; a module that documents
+    // permissions points it at the documented spec instead.
+    val specSource: RegularFileProperty
 }
 
 val grpcOpenApiModule = extensions.create<GrpcOpenApiModuleExtension>("grpcOpenApiModule")
@@ -125,13 +129,14 @@ val augmentOpenApi =
                 .toSet()
     }
 
+grpcOpenApiModule.specSource.convention(augmentOpenApi.flatMap { it.outputYaml })
+
 // Committed so a .proto change shows up in review as a diff of the HTTP contract.
 val copyOpenApiSpec =
     tasks.register("copyOpenApiSpec") {
-        description = "Copies the augmented OpenAPI spec over the committed specs/${grpcOpenApiModule.specFileName.orNull}."
+        description = "Copies the augmented OpenAPI spec (or specSource) over the committed specs/${grpcOpenApiModule.specFileName.orNull}."
         group = "documentation"
-        dependsOn(augmentOpenApi)
-        val source = layout.buildDirectory.file("generated/openapi/openapi-augmented.yaml")
+        val source = grpcOpenApiModule.specSource
         val target = grpcOpenApiModule.specsDir.file(grpcOpenApiModule.specFileName)
         inputs.file(source)
         outputs.file(target)

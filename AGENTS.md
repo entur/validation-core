@@ -57,6 +57,9 @@ https://github.com/entur/ai/blob/main/AGENTS.md
   `specs/*.yaml` is generated from them by `buf generate`, then copied into the source tree so a
   schema change produces a reviewable diff of the resulting HTTP contract. The location matches the
   standard; the direction of authorship is inverted.
+  They are base specs without `x-entur-permissions`: each service adds those from its own code, with
+  `api-utils`' `@EnturPermissions` and the `no.entur.validation.openapi-permissions` plugin (see
+  "Documenting permissions" in `README.md`). Never write permissions into a spec or a `.proto` file.
 - **No tests in the schema modules.** `http-model`, `validation-model` and `kittum-query-api` all report
   `test NO-SOURCE`; there is no hand-written code to exercise. This is a known gap rather than a
   decision - a smoke test proving the generated classes load and round-trip would be cheap insurance
