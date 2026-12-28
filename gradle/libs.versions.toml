@@ -1,14 +1,14 @@
 [versions]
 kotlin = "2.5.0"
 protobuf = "4.37.0"
-proto-google-common-protos = "2.83.0"
+proto-google-common-protos = "2.84.0"
 # Only the hand-written modules need this stack: the Spring Boot BOM (api-utils, exposed-utils,
 # kafka-utils), Exposed and coroutines (exposed-utils) and ktlint (all four) - the schema modules are
 # plain protobuf message/schema libraries. Kept aligned with the team-validering services' own catalogs.
 springBoot = "4.2.0"
-exposed = "1.6.1"
+exposed = "1.6.2"
 kotlinxCoroutines = "1.11.0"
-ktlintPlugin = "15.0.0"
+ktlintPlugin = "15.0.1"
 ktlint = "1.8.0"
 # Only api-utils needs this. Kept aligned with the catalogs of the team-validering services that use it.
 oidcAuthResourceServer = "3.1.0"
@@ -17,7 +17,7 @@ oidcAuthResourceServer = "3.1.0"
 # doesn't exist in kafka-clients 4.2.2.
 confluent = "8.3.2"
 # Only gcs-utils needs this. Kept aligned with the team-validering services' own catalogs.
-googleCloudStorage = "2.80.0"
+googleCloudStorage = "2.81.0"
 # Only sql-rule-engine needs this, and its consumers get it from there.
 duckdb = "2.0.1.0"
 
