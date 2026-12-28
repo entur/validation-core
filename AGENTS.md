@@ -1,6 +1,6 @@
 # validation-core
 
-Shared protobuf schema for Entur's validation platform, published as Java/Kotlin libraries. Eight
+Shared protobuf schema for Entur's validation platform, published as Java/Kotlin libraries. Several
 Gradle modules - `http-model` (the shared `entur.http.v1` `Failure`/`ProblemDetail` types),
 `validation-model` (the `entur.validation.v1` domain messages), `kittum-query-api` (Kittum's
 read-only `entur.kittum.query.v1` service definitions for runtime consumers), `zagar-api` (Zagar's `entur.zagar.v1` service
@@ -10,11 +10,12 @@ cursor paging - built on `proto-utils`), `api-utils` (hand-written Spring WebFlu
 support - OpenAPI spec serving, content negotiation, audience-validation and method-security
 configuration), and `kafka-utils` (hand-written Kafka support - tracing via the `X-Correlation-Id`/
 `ET-Client-Name` headers and matching MDC entries, and dead-lettering via failure classification
-and the `DeadLetter` envelope recoverer and error handler) - each published as its own Maven
+and the `DeadLetter` envelope recoverer and error handler), and `sql-rule-engine` (hand-written:
+runs kittum SQL rules in DuckDB for misharum and kusu, and owns the DuckDB version) - each published as its own Maven
 artifact; see "Non-schema modules" in `README.md`.
 
 This repository is schema and generated code plus, in `proto-utils`, `exposed-utils`,
-`api-utils` and `kafka-utils`, hand-written support code built on top of it - see "Non-schema
+`api-utils`, `kafka-utils` and `sql-rule-engine`, hand-written support code built on top of it - see "Non-schema
 modules" in `README.md`. There is no application
 implementation, no database, no Dockerfile, and nothing deployable (`exposed-utils`'s Postgres-backed
 tests run against a throwaway Testcontainers instance, not a real database). The parts of the golden
@@ -33,7 +34,8 @@ https://github.com/entur/ai/blob/main/AGENTS.md
   `no.entur.validation:kittum-query-api`,
   `no.entur.validation:zagar-api`,
   `no.entur.validation:proto-utils`, `no.entur.validation:exposed-utils`,
-  `no.entur.validation:api-utils`, `no.entur.validation:kafka-utils`
+  `no.entur.validation:api-utils`, `no.entur.validation:kafka-utils`,
+  `no.entur.validation:sql-rule-engine`
 - Published to Entur's JFrog Artifactory (`entur-release-standard`) via `entur/gha-artifactory`.
   Publishing is manual and tag-triggered: pushing a `v<major>.<minor>.<patch>` tag runs CD, which
   publishes that exact version. Merging to `main` does not publish by itself. See "Versioning and

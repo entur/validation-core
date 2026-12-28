@@ -4,7 +4,7 @@
 
 This repository contains shared code for Entur's validation platform and its APIs, published as
 Java libraries. Most of it is schema and generated code; a few modules (`proto-utils`,
-`exposed-utils`, `api-utils`, `kafka-utils`, `gcs-utils`) are hand-written support libraries built
+`exposed-utils`, `api-utils`, `kafka-utils`, `gcs-utils`, `sql-rule-engine`) are hand-written support libraries built
 on top of the generated types.
 
 ## Modules
@@ -24,6 +24,7 @@ Several Gradle modules, each published as its own Maven artifact, sharing one ve
 | [`api-utils`](api-utils) | — (hand-written, not proto-generated) | `no.entur.validation:api-utils` | Spring WebFlux/Security support (protobuf-JSON codecs, `ProblemDetail` error mapping, OpenAPI spec serving, content negotiation, audience-validation and method-security configuration) for services built on this schema. See "Non-schema modules" below. |
 | [`kafka-utils`](kafka-utils) | — (hand-written, not proto-generated) | `no.entur.validation:kafka-utils` | Kafka tracing (the `X-Correlation-Id`/`ET-Client-Name` headers every validation service stamps on what it produces, and the `correlationId`/`clientName` MDC entries it logs with while processing a consumed record), dead-lettering (which listener failures are permanent, the `entur.validation.v1.DeadLetter` envelope they are published in, and the error handler that does it), SASL/client-property setup, log sanitizing, and schema-registry sanitizing for a message that is also a REST resource. See "Non-schema modules" below. |
 | [`gcs-utils`](gcs-utils) | — (hand-written, not proto-generated) | `no.entur.validation:gcs-utils` | GCS URI parsing (`gs://bucket/object[#generation]` via `BlobId`) and generation-based polling (`readIfChanged`/`newest`/`listGenerations`) shared by validation-platform services. See "Non-schema modules" below. |
+| [`sql-rule-engine`](sql-rule-engine) | — (hand-written, not proto-generated) | `no.entur.validation:sql-rule-engine` | Runs kittum SQL rules in DuckDB over local datalake snapshots, shared by misharum (validation) and kusu (testing drafts) so a rule behaves the same in both. See "Non-schema modules" below. |
 
 More packages (and modules) are expected as new APIs are added on top of the shared model.
 
@@ -137,9 +138,11 @@ validation services would otherwise each write themselves.
 | `api-utils` | Spring WebFlux REST services | Protobuf JSON codecs, `ApiExceptionHandler` (exceptions to `ProblemDetail`), `OpenApiController` (serves the spec), `AudienceValidationGuard`, `MethodSecurityConfig` |
 | `kafka-utils` | Kafka producers and listeners | Tracing interceptors, dead-lettering, client config (`KafkaClientProperties`, `KafkaSasl`, `singleRecordContainerFactory`), `sanitizeForLog`, `RegistrySanitizedSchema` (see below) |
 | `gcs-utils` | Reading and polling objects in Google Cloud Storage | `parseGcsUri`, `readIfChanged`/`newest`/`listGenerations`/`deletePrefix`, `GcsFile`, `asGenerationInstant` |
+| `sql-rule-engine` | Running SQL rules over the datalake's Parquet | `SqlRuleEngine` (`withDatalake`, `contextsOf`), `SqlRuleOutcome`, `DatalakeSnapshot` |
 
 The others build on `proto-utils`, except `gcs-utils`, which builds on `kafka-utils` for log
-sanitizing. `api-utils` also uses `http-model`, and `kafka-utils` uses `validation-model`.
+sanitizing, and `sql-rule-engine`, which builds on `validation-model` only. `api-utils` also uses
+`http-model`, and `kafka-utils` uses `validation-model`.
 
 ### Wiring them into a service
 
@@ -209,6 +212,17 @@ through.
 **Runtime dependencies:** your service needs `io.confluent:kafka-schema-registry-client`,
 `kafka-schema-serializer` and `kafka-protobuf-provider` at runtime. Any service that uses
 Confluent's protobuf serializer (`kafka-protobuf-serializer`) already has them.
+
+### sql-rule-engine
+
+`SqlRuleEngine.withDatalake(...)` mounts the snapshots in a locked-down DuckDB connection, and
+`run(rule)` inside it gives the rule's outcome. A verdict only carries over between services on the
+same version of this module, so upgrade misharum and kusu together. It brings the DuckDB version with
+it: don't declare `duckdb_jdbc` in the service. DuckDB's native library needs glibc, so the runtime
+image can't be Alpine.
+
+`overrides`, `query` and `run`'s `onRow` are for testing rules: running them on changed data,
+exploring the snapshot, and getting every violating id.
 
 ### Building these modules
 
