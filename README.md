@@ -174,7 +174,8 @@ such as a public endpoint, in `exemptOperations` (`"GET /path"`); `GET /v3/api-d
 
 A service that also applies `no.entur.validation.grpc-openapi` to its own `.proto` files gives this
 plugin `augmentOpenApi`'s output as `source` and a file under `build/` as `target`, and points
-`grpcOpenApiModule.specSource` at that file.
+`grpcOpenApiModule.specSource` at that file. The permissions plugin orders the two plugins' tasks: it runs after
+`augmentOpenApi` and before `copyOpenApiSpec`.
 
 ## Non-schema modules
 

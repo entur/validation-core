@@ -112,9 +112,10 @@ class PermissionRouteReader(
         prefix: String,
         suffix: String,
     ): String {
+        // Without a suffix, Spring maps the prefix as written, trailing slash included.
+        if (suffix.isEmpty()) return "/${prefix.removePrefix("/")}"
         val start = prefix.trim('/').let { if (it.isEmpty()) "" else "/$it" }
-        val end = if (suffix.isEmpty()) "" else "/${suffix.removePrefix("/")}"
-        return (start + end).ifEmpty { "/" }
+        return "$start/${suffix.removePrefix("/")}"
     }
 }
 

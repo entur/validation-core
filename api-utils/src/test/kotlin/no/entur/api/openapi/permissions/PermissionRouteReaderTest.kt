@@ -64,6 +64,17 @@ class PermissionRouteReaderTest {
     }
 
     @Test
+    fun `keeps the trailing slash of a mapping without a suffix`() {
+        assertEquals(mapOf("value" to "things:les"), permissions("GET /slashed/"))
+    }
+
+    @Test
+    fun `needs parameter names only for placeholders`() {
+        assertEquals(mapOf("value" to "things:les"), permissions("ANY /slashed/any"))
+        assertEquals("unknown parameter names of JavaAuthorization.placeholder", error("GET /slashed/java"))
+    }
+
+    @Test
     fun `reports what it cannot document`() {
         assertEquals("no @PreAuthorize or @EnturPermissions", error("GET /errors/none"))
         assertTrue("hasRole" in error("GET /errors/unsupported"))

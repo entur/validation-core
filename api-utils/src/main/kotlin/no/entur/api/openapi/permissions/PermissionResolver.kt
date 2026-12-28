@@ -111,9 +111,14 @@ internal class PermissionResolver(
                 .findAnnotation(method, EnturPermissions::class.java)
                 ?.takeUnless { it.value.isEmpty() }
                 ?: fail("$methodName has no @EnturPermissions with a value")
-        val names = parameterNames.getParameterNames(method) ?: fail("unknown parameter names of $methodName")
+        // Java compiled without -parameters has no names, which only placeholders need.
+        val names = parameterNames.getParameterNames(method)
+        if (names == null && (annotation.value.templates() + annotation.description).any { '{' in it }) {
+            fail("unknown parameter names of $methodName")
+        }
         val arguments =
             names
+                .orEmpty()
                 .mapIndexedNotNull { index, name -> literal(call.getChild(index))?.let { name.orEmpty() to it } }
                 .toMap()
         val description = annotation.description.fill(arguments)
@@ -121,6 +126,9 @@ internal class PermissionResolver(
     }
 
     private fun EnturPermissionsValue.isEmpty() = value.isEmpty() && all.isEmpty() && any.isEmpty()
+
+    private fun EnturPermissionsValue.templates(): List<String> =
+        listOf(value) + all.flatMap { it.templates() } + any.flatMap { it.templates() }
 
     private fun EnturPermissionsValue.toNode(arguments: Map<String, String> = emptyMap()): PermissionNode {
         if (listOf(value.isNotEmpty(), all.isNotEmpty(), any.isNotEmpty()).count { it } != 1) {

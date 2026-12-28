@@ -51,6 +51,20 @@ class OpenApiPermissionsAugmenterTest {
     }
 
     @Test
+    fun `matches a route without a method to the operations no other route claims`() {
+        val any = ControllerRoute("ANY", "/things/{id}", "Things.any", mapOf("value" to "c:les"))
+        val result =
+            OpenApiPermissionsAugmenter.augment(mapOf("things" to spec), listOf(routes.first(), any)).getValue("things")
+
+        val paths = yamlMap(yamlMap(newOpenApiYaml().load<Any?>(result))["paths"])
+        val thing = yamlMap(paths["/things/{thing_id}"])
+        assertEquals(permissions, yamlMap(thing["get"])["x-entur-permissions"])
+        assertEquals(any.permissions, yamlMap(thing["delete"])["x-entur-permissions"])
+        assertTrue("ANY /other (Things.any) is in none" in failure(mapOf("things" to spec), routes + any.copy(path = "/other")))
+        OpenApiPermissionsAugmenter.augment(mapOf("things" to spec), routes + any.copy(path = "/other"), listOf("GET /other"))
+    }
+
+    @Test
     fun `checks routes against all specs together`() {
         val other = "paths:\n  /other:\n    post: {}\n  /v3/api-docs:\n    get: {}\n"
         val result =

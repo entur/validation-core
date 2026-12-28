@@ -71,6 +71,22 @@ class ThingController {
 }
 
 @RestController
+@RequestMapping("/slashed/")
+class SlashController {
+    @GetMapping
+    @PreAuthorize("hasPermission('things', 'les')")
+    fun list(): String = ""
+
+    @RequestMapping("any")
+    @PreAuthorize("@javaAuthorization.literal(#id)")
+    fun any(id: String): String = ""
+
+    @GetMapping("java")
+    @PreAuthorize("@javaAuthorization.placeholder('things')")
+    fun placeholder(): String = ""
+}
+
+@RestController
 @PreAuthorize("hasPermission('classes', 'les')")
 class ClassLevelController {
     @GetMapping("classes")

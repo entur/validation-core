@@ -55,3 +55,10 @@ val documentOpenApiPermissions =
     }
 
 tasks.named("processResources") { dependsOn(documentOpenApiPermissions) }
+
+// With grpc-openapi in the same project, the documented spec is made from augmentOpenApi's output and committed by
+// copyOpenApiSpec. Ordered here, so it holds even for a source and specSource given as plain paths.
+pluginManager.withPlugin("no.entur.validation.grpc-openapi") {
+    documentOpenApiPermissions.configure { dependsOn("augmentOpenApi") }
+    tasks.named("copyOpenApiSpec") { dependsOn(documentOpenApiPermissions) }
+}

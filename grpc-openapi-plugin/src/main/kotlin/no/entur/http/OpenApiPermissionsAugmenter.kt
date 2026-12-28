@@ -16,6 +16,9 @@ object OpenApiPermissionsAugmenter {
     // Served by api-utils's OpenApiController, which is no service's own code.
     private const val SPEC_ENDPOINT = "GET /v3/api-docs"
 
+    // What PermissionRouteReader reports for a mapping without a method.
+    private const val ANY_METHOD = "ANY"
+
     // A path variable, which may hold a regular expression with braces of its own.
     private val PATH_VARIABLE = Regex("""\{(?:[^{}]|\{[^{}]*\})*\}""")
 
@@ -43,7 +46,7 @@ object OpenApiPermissionsAugmenter {
         val problems = mutableListOf<String>()
         val documents = specs.mapValues { (_, yaml) -> yamlMap(newOpenApiYaml().load<Any?>(yaml)) }
         val operations = operations(documents).groupBy { key(it.name.substringBefore(' '), it.name.substringAfter(' ')) }
-        val routesByKey = routes.groupBy { key(it.httpMethod, it.path) }
+        val routesByKey = expand(routes, operations.keys + exempt).groupBy { key(it.httpMethod, it.path) }
 
         operations.forEach { (key, found) ->
             val name = found.first().name
@@ -70,6 +73,23 @@ object OpenApiPermissionsAugmenter {
         }
         return documents.mapValues { (name, document) ->
             header(specs.getValue(name)) + newOpenApiYaml().dump(document)
+        }
+    }
+
+    // A mapping without a method serves all of them: it stands for those of the operations and exemptions
+    // at its path that no other route claims. With none, it stays as it is and is reported.
+    private fun expand(
+        routes: List<ControllerRoute>,
+        keys: Set<String>,
+    ): List<ControllerRoute> {
+        val claimed = routes.map { key(it.httpMethod, it.path) }.toSet()
+        return routes.flatMap { route ->
+            if (route.httpMethod != ANY_METHOD) return@flatMap listOf(route)
+            HTTP_METHODS
+                .map { it.uppercase() }
+                .filter { key(it, route.path).let { key -> key in keys && key !in claimed } }
+                .map { route.copy(httpMethod = it) }
+                .ifEmpty { listOf(route) }
         }
     }
 
