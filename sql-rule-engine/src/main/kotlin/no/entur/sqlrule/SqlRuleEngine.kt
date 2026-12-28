@@ -25,6 +25,9 @@ class SqlRuleEngine(
     private val threads: Int = 0,
     private val queryTimeoutSeconds: Int = DEFAULT_QUERY_TIMEOUT_SECONDS,
 ) {
+    /** Keeps the two-argument constructor for Java callers. */
+    constructor(memoryLimit: String, threads: Int) : this(memoryLimit, threads, DEFAULT_QUERY_TIMEOUT_SECONDS)
+
     init {
         // JDBC reads 0 as no limit, which would let one runaway rule hang the whole batch.
         require(queryTimeoutSeconds > 0) { "queryTimeoutSeconds must be positive, was $queryTimeoutSeconds" }

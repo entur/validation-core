@@ -21,7 +21,10 @@ sealed interface SqlRuleOutcome {
     data class NotRun(
         val reason: String?,
         val timedOut: Boolean = false,
-    ) : SqlRuleOutcome
+    ) : SqlRuleOutcome {
+        /** Keeps the one-argument constructor for Java callers. */
+        constructor(reason: String?) : this(reason, false)
+    }
 }
 
 /** Where a violation is: [line] and [column] are those of its entity's opening tag, null when not known. */
