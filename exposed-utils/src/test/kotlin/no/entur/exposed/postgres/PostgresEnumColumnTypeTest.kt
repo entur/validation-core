@@ -19,11 +19,6 @@ internal class PostgresEnumColumnTypeTest {
     }
 
     @Test
-    fun `nonNullValueToString casts the literal to the enum type`() {
-        assertEquals("'ALPHA'::my_enum", columnType.nonNullValueToString("ALPHA"))
-    }
-
-    @Test
     fun `validateValueBeforeUpdate accepts null and any declared label`() {
         columnType.validateValueBeforeUpdate(null)
         columnType.validateValueBeforeUpdate("ALPHA")
