@@ -11,11 +11,12 @@ support - OpenAPI spec serving, content negotiation, audience-validation and met
 configuration), and `kafka-utils` (hand-written Kafka support - tracing via the `X-Correlation-Id`/
 `ET-Client-Name` headers and matching MDC entries, and dead-lettering via failure classification
 and the `DeadLetter` envelope recoverer and error handler), and `sql-rule-engine` (hand-written:
-runs kittum SQL rules in DuckDB for misharum and kusu, and owns the DuckDB version) - each published as its own Maven
+runs kittum SQL rules in DuckDB for misharum and kusu, and owns the DuckDB version), and `metrics-utils`
+(hand-written: the `validation_core_info` version gauge) - each published as its own Maven
 artifact; see "Non-schema modules" in `README.md`.
 
 This repository is schema and generated code plus, in `proto-utils`, `exposed-utils`,
-`api-utils`, `kafka-utils` and `sql-rule-engine`, hand-written support code built on top of it - see "Non-schema
+`api-utils`, `kafka-utils`, `sql-rule-engine` and `metrics-utils`, hand-written support code built on top of it - see "Non-schema
 modules" in `README.md`. There is no application
 implementation, no database, no Dockerfile, and nothing deployable (`exposed-utils`'s Postgres-backed
 tests run against a throwaway Testcontainers instance, not a real database). The parts of the golden
@@ -35,7 +36,7 @@ https://github.com/entur/ai/blob/main/AGENTS.md
   `no.entur.validation:zagar-api`,
   `no.entur.validation:proto-utils`, `no.entur.validation:exposed-utils`,
   `no.entur.validation:api-utils`, `no.entur.validation:kafka-utils`,
-  `no.entur.validation:sql-rule-engine`
+  `no.entur.validation:sql-rule-engine`, `no.entur.validation:metrics-utils`
 - Published to Entur's JFrog Artifactory (`entur-release-standard`) via `entur/gha-artifactory`.
   Publishing is manual and tag-triggered: pushing a `v<major>.<minor>.<patch>` tag runs CD, which
   publishes that exact version. Merging to `main` does not publish by itself. See "Versioning and
