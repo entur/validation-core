@@ -21,9 +21,10 @@ option java_package = "no.entur.kittum.query.proto.v1";
 service ValidationQueryService {
   option (google.api.default_host) = "kittum.entur.io";
 
-  // List every validation rule for one stage that an area assigned to the given payload type
-  // includes, either directly or through one of the area's rule sets. A rule reached more than
-  // once is returned once.
+  // List every validation rule version for one stage that applies to the given payload type
+  // (`ValidationRule.payload_types`) and whose rule is in at least one area, either directly or
+  // through one of the area's rule sets. A rule reached more than once is returned once, and a rule
+  // with several payload types is returned for each of them.
   rpc ListValidationRulesForStage(ListValidationRulesForStageRequest) returns (ListValidationRulesForStageResponse) {
     option (google.api.http) = {get: "/validation/v1/query/payload-types/{payload_type}/rules/{stage}"};
     option (gnostic.openapi.v3.operation) = {summary: "List all validation rules for a given stage and payload type."};
