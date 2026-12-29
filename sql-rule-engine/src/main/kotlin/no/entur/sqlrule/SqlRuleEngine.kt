@@ -17,12 +17,21 @@ import java.util.Properties
 /**
  * Runs kittum SQL rules in DuckDB over local [DatalakeSnapshot]s (see [withDatalake]). [memoryLimit]
  * and [threads] are DuckDB's settings of those names; blank and 0 keep its defaults.
+ * [queryTimeoutSeconds] is how long one rule's query may run.
  */
 class SqlRuleEngine(
     // DuckDB's memory is off-heap and defaults to 80% of the container's memory, on top of the heap.
     private val memoryLimit: String = "",
     private val threads: Int = 0,
+    private val queryTimeoutSeconds: Int = DEFAULT_QUERY_TIMEOUT_SECONDS,
 ) {
+    constructor(memoryLimit: String, threads: Int) : this(memoryLimit, threads, DEFAULT_QUERY_TIMEOUT_SECONDS)
+
+    init {
+        // JDBC reads 0 as no limit, which would let one runaway rule hang the whole batch.
+        require(queryTimeoutSeconds > 0) { "queryTimeoutSeconds must be positive, was $queryTimeoutSeconds" }
+    }
+
     /**
      * The [contexts] the rules read, as the schemas their SQL names, found by DuckDB's parser
      * without running it. A rule whose SQL doesn't parse names none, and fails when it's run.
@@ -239,7 +248,11 @@ class SqlRuleEngine(
             }
         } catch (e: Exception) {
             if (e === callerFailure || e.isFileFault(files)) throw e
-            SqlRuleOutcome.NotRun(e.message)
+            if (e.isTimeout()) {
+                SqlRuleOutcome.NotRun("exceeded the time limit of $queryTimeoutSeconds s", timedOut = true)
+            } else {
+                SqlRuleOutcome.NotRun(e.message)
+            }
         }
     }
 
@@ -250,7 +263,7 @@ class SqlRuleEngine(
     ): T {
         val query = asSubquery(sql) + limit?.let { " LIMIT $it" }.orEmpty()
         return createStatement().use { statement ->
-            statement.queryTimeout = QUERY_TIMEOUT_SECONDS
+            statement.queryTimeout = queryTimeoutSeconds
             statement.executeQuery(query).use(read)
         }
     }
@@ -366,7 +379,7 @@ class SqlRuleEngine(
         val sql = "SELECT full_id, path, min(file_line), min(file_column) FROM ($found) GROUP BY full_id, path HAVING count(*) = 1"
         return try {
             prepareStatement(sql).use { statement ->
-                statement.queryTimeout = QUERY_TIMEOUT_SECONDS
+                statement.queryTimeout = queryTimeoutSeconds
                 contexts
                     .flatMap { named.map { row -> row.id } + named.map { row -> row.file } }
                     .forEachIndexed { i, value -> statement.setString(i + 1, value) }
@@ -397,6 +410,9 @@ class SqlRuleEngine(
      */
     private fun Exception.isFileFault(files: List<String>): Boolean =
         this is SQLException && (message.orEmpty().startsWith("IO Error") || files.any { Files.notExists(Paths.get(it)) })
+
+    /** DuckDB enforces the query timeout by interrupting the query, and reports only that. */
+    private fun Exception.isTimeout(): Boolean = this is SQLException && message.orEmpty().startsWith("INTERRUPT Error")
 
     private fun DatalakeSnapshot.files(): List<String> = tables.values.flatten()
 
@@ -477,6 +493,8 @@ class SqlRuleEngine(
         /** Bounds the locations of one finding, for a rule with thousands of violations. */
         const val MAX_LOCATIONS = 100
 
+        const val DEFAULT_QUERY_TIMEOUT_SECONDS = 30
+
         /** Table functions that take the tables, or SQL, to read as a string. */
         private val TABLES_FROM_STRINGS = setOf("query_table", "query")
 
@@ -484,9 +502,6 @@ class SqlRuleEngine(
         private const val FILE_NAME = "file_name"
         private const val FILE_LINE = "file_line"
         private const val FILE_COLUMN = "file_column"
-
-        /** Keeps one runaway rule from hanging the whole batch. */
-        private const val QUERY_TIMEOUT_SECONDS = 30
 
         private val logger = LoggerFactory.getLogger(SqlRuleEngine::class.java)
 

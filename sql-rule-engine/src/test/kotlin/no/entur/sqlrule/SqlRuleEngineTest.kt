@@ -301,6 +301,26 @@ class SqlRuleEngineTest {
     }
 
     @Test
+    fun `a rule running past the time limit is not run, and marked as timed out`() {
+        val endless = "SELECT count(*) FROM range(1000000) a, range(1000000) b WHERE a.range + b.range = -1"
+        val outcome =
+            SqlRuleEngine(queryTimeoutSeconds = 1)
+                .withDatalake("rutedata", mapOf("rutedata" to snapshot), null) { it.run(rule(endless, Cardinality.EXACTLY_ONE)) }
+
+        assertEquals(SqlRuleOutcome.NotRun("exceeded the time limit of 1 s", timedOut = true), outcome)
+    }
+
+    @Test
+    fun `broken SQL is not marked as timed out`() {
+        assertEquals(false, (run("SELECT FROM nowhere") as SqlRuleOutcome.NotRun).timedOut)
+    }
+
+    @Test
+    fun `rejects a time limit that would mean none`() {
+        assertThrows<IllegalArgumentException> { SqlRuleEngine(queryTimeoutSeconds = 0) }
+    }
+
+    @Test
     fun `a rule reading a context without a snapshot is not run, and names it`() {
         val outcome =
             engine.withDatalake("rutedata", mapOf("rutedata" to snapshot, "produktdata" to null), null) {
