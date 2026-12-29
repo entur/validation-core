@@ -22,7 +22,6 @@ sealed interface SqlRuleOutcome {
         val reason: String?,
         val timedOut: Boolean = false,
     ) : SqlRuleOutcome {
-        /** Keeps the one-argument constructor for Java callers. */
         constructor(reason: String?) : this(reason, false)
     }
 }

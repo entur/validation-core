@@ -25,7 +25,6 @@ class SqlRuleEngine(
     private val threads: Int = 0,
     private val queryTimeoutSeconds: Int = DEFAULT_QUERY_TIMEOUT_SECONDS,
 ) {
-    /** Keeps the two-argument constructor for Java callers. */
     constructor(memoryLimit: String, threads: Int) : this(memoryLimit, threads, DEFAULT_QUERY_TIMEOUT_SECONDS)
 
     init {
