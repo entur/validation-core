@@ -58,6 +58,40 @@ paths:
                                     paths: {}
                                     components:
                                         schemas: {}
+    /validation/v1/query/area-rules:
+        get:
+            tags:
+              - ValidationQueryService
+            summary: List the active rules of each of the given areas.
+            description: |-
+                List the ACTIVE rule versions of each of the given areas, whatever their payload types and
+                 stages, either directly or through one of the area's rule sets. A rule reached more than once is
+                 listed once for the area. An area that doesn't exist is left out of the response, and an area
+                 with no ACTIVE rule is returned with no rules, so a caller can tell the two apart.
+            operationId: ValidationQueryService_ListRulesForAreas
+            parameters:
+              - name: areaIds
+                in: query
+                description: The ids of the areas (`Area.area_id`) to list rules for.
+                schema:
+                    type: array
+                    items:
+                        type: string
+                    minItems: 1
+                required: true
+            responses:
+                '200':
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListRulesForAreasResponse'
+                '400':
+                    description: No area id is given.
+                    content:
+                        application/problem+json:
+                            schema:
+                                $ref: '#/components/schemas/ProblemDetail'
     /validation/v1/query/payload-types/{payloadType}/rules/{stage}:
         get:
             tags:
@@ -217,6 +251,48 @@ paths:
                                 $ref: '#/components/schemas/ProblemDetail'
 components:
     schemas:
+        ActiveRuleRef:
+            required:
+              - id
+              - ruleId
+              - version
+              - defaultSeverity
+              - payloadTypes
+              - name
+            type: object
+            properties:
+                id:
+                    type: integer
+                    description: The database id of the version (`ValidationRule.id`).
+                    format: int32
+                ruleId:
+                    type: string
+                    description: The `rule_id` of the rule, the same for all its versions.
+                version:
+                    type: integer
+                    description: The version number.
+                    format: int32
+                defaultSeverity:
+                    enum:
+                      - SEVERITY_UNSPECIFIED
+                      - CRITICAL
+                      - ERROR
+                      - WARNING
+                      - INFO
+                    type: string
+                    description: The version's default severity.
+                    format: enum
+                payloadTypes:
+                    type: array
+                    items:
+                        type: string
+                    description: |-
+                        The names of the payload types the version applies to: one for a STRUCTURAL or LOCAL rule, one
+                         or more for a GLOBAL one.
+                name:
+                    type: string
+                    description: The version's name.
+            description: The ACTIVE version of a rule, without its content.
         AreaRef:
             required:
               - id
@@ -231,6 +307,22 @@ components:
                     type: string
                     description: The area's name, as it is when the request is answered.
             description: An area a validation rule is scoped to.
+        AreaRules:
+            required:
+              - area
+            type: object
+            properties:
+                area:
+                    allOf:
+                      - $ref: '#/components/schemas/AreaRef'
+                    description: The area.
+                rules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ActiveRuleRef'
+                    description: The ACTIVE version of each of the area's rules that
+                        has one, in no particular order.
+            description: The ACTIVE rules of one area.
         BatchGetValidationRulesRequest:
             required:
               - rules
@@ -329,6 +421,41 @@ components:
                         name: Holdeplasser
                   - ruleId: 0193a4c2-6d2f-7e4a-8b1c-3f7a5e2d8f20
                     areas: []
+        ListRulesForAreasResponse:
+            type: object
+            properties:
+                areaRules:
+                    example:
+                      - area:
+                            id: 0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31
+                            name: Rutedata
+                        rules:
+                          - id: 1
+                            ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                            version: 3
+                            defaultSeverity: ERROR
+                            payloadTypes:
+                              - rutedata
+                            name: netex-xsd
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AreaRules'
+                    description: The ACTIVE rules of each requested area that exists,
+                        in no particular order.
+            description: Response for ListRulesForAreas.
+            example:
+                areaRules:
+                  - area:
+                        id: 0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31
+                        name: Rutedata
+                    rules:
+                      - id: 1
+                        ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                        version: 3
+                        defaultSeverity: ERROR
+                        payloadTypes:
+                          - rutedata
+                        name: netex-xsd
         ListValidationRulesForStageResponse:
             type: object
             properties:
