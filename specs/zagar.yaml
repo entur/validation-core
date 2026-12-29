@@ -144,10 +144,18 @@ paths:
               - ValidationJobService
             summary: List how well each area scored in a validation job.
             description: |-
-                List how well each area scored in a validation job, from 0 to 100. An area is scored on the
-                 rules it includes that ran in the job, directly or through a rule set, as they were scoped
-                 when the job was scored. Failing rules lower the score by the weight of their worst finding's
-                 severity (CRITICAL 10, ERROR 5, WARNING 1, INFO 0), out of what every rule the area ran could
+                List how well each area with a rule that ran in a validation job scored, from 0 to 100. An area's
+                 score is the state of the originator's data when the job ran, not only of the job's own dataset:
+                 it counts the results of the area's rules that ran in the job, and for each of its other ACTIVE
+                 rules the result from the originator's latest earlier official job for the rule's payload type
+                 (`reused_results`), if the version that is ACTIVE when the job is scored ran there. A rule with
+                 neither is not evaluated: it is left out of the score and listed in `not_evaluated_rules`. Only
+                 results from complete jobs that ran every rule are reused, never from a dry run, from TEST data
+                 or from another originator. The scores of a dry run, or of a job on TEST data, reuse nothing, and
+                 neither do those of a job whose originator is not known.
+
+                 The rules of an area are those it includes directly or through a rule set when the job is scored. Failing rules lower the score by the weight of their worst finding's
+                 severity (CRITICAL 10, ERROR 5, WARNING 1, INFO 0), out of what every counted rule could
                  lose: its default severity's weight, or its worst finding's when that is higher. A rule counts
                  once however many findings it has. The score is then
                  capped by the area's worst finding: 0 for CRITICAL, at most 59 for ERROR and at most 89 for
@@ -291,12 +299,14 @@ components:
                 totalRules:
                     example: 12
                     type: integer
-                    description: The number of the area's rules that ran in the job.
+                    description: |-
+                        The number of the area's rules the score counts: those that ran in the job and those with a
+                         reused result. Together with not_evaluated_rules, every rule of the area.
                     format: int32
                 failedRules:
                     example: 2
                     type: integer
-                    description: The number of the area's rules that found something
+                    description: The number of the counted rules that found something
                         above INFO.
                     format: int32
                 criticalFindings:
@@ -342,6 +352,20 @@ components:
                          only a shadow version: how the area would score if its shadowed versions went live. DRY_RUN and
                          DRY_RUN_SHADOW are the same for a dry run, whose scores are never the area's official score.
                     format: enum
+                reusedResults:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ReusedResult'
+                    description: |-
+                        The results the score counts that come from an earlier job, ordered by rule id. Always empty for
+                         DRY_RUN and DRY_RUN_SHADOW.
+                notEvaluatedRules:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RuleVersion'
+                    description: |-
+                        The area's ACTIVE rules the score does not count because they have no result to use, ordered by
+                         rule id. Always empty for DRY_RUN and DRY_RUN_SHADOW.
             description: How well one area scored in a validation job.
             example:
                 areaId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
@@ -352,6 +376,14 @@ components:
                 warningFindings: 5
                 areaName: Rutedata
                 kind: OFFICIAL
+                reusedResults:
+                  - rule:
+                        id: 1
+                        ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                notEvaluatedRules:
+                  - id: 1
+                    ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
         FieldViolation:
             description: One request field that failed validation.
             required:
@@ -465,6 +497,14 @@ components:
                     warningFindings: 5
                     areaName: Rutedata
                     kind: OFFICIAL
+                    reusedResults:
+                      - rule:
+                            id: 1
+                            ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                        validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                    notEvaluatedRules:
+                      - id: 1
+                        ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
         ListResultsResponse:
             type: object
             properties:
@@ -665,6 +705,31 @@ components:
                 errors:
                   - field: name
                     message: must not be blank
+        ReusedResult:
+            required:
+              - rule
+              - validationJob
+              - endTime
+            type: object
+            properties:
+                rule:
+                    allOf:
+                      - $ref: '#/components/schemas/RuleVersion'
+                    description: The rule version that ran.
+                validationJob:
+                    example: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                    type: string
+                    description: The id of the job the result comes from (`ValidationJob.validation_job`).
+                endTime:
+                    type: string
+                    description: When the rule finished running in that job.
+                    format: date-time
+            description: A result from an earlier job that an area score counts.
+            example:
+                rule:
+                    id: 1
+                    ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
         RuleResult:
             type: object
             properties:
@@ -740,6 +805,25 @@ components:
                         fileFilter: .*\.xml
                     updatedAt: '2026-01-01T00:00:00Z'
                     status: ACTIVE
+        RuleVersion:
+            required:
+              - id
+              - ruleId
+            type: object
+            properties:
+                id:
+                    example: 1
+                    type: integer
+                    description: The database id of the version (`ValidationRule.id`).
+                    format: int32
+                ruleId:
+                    example: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    type: string
+                    description: The `rule_id` of the rule, the same for all its versions.
+            description: One version of a validation rule.
+            example:
+                id: 1
+                ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
         SqlRule:
             required:
               - message

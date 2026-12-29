@@ -54,10 +54,18 @@ service ValidationJobService {
     };
   }
 
-  // List how well each area scored in a validation job, from 0 to 100. An area is scored on the
-  // rules it includes that ran in the job, directly or through a rule set, as they were scoped
-  // when the job was scored. Failing rules lower the score by the weight of their worst finding's
-  // severity (CRITICAL 10, ERROR 5, WARNING 1, INFO 0), out of what every rule the area ran could
+  // List how well each area with a rule that ran in a validation job scored, from 0 to 100. An area's
+  // score is the state of the originator's data when the job ran, not only of the job's own dataset:
+  // it counts the results of the area's rules that ran in the job, and for each of its other ACTIVE
+  // rules the result from the originator's latest earlier official job for the rule's payload type
+  // (`reused_results`), if the version that is ACTIVE when the job is scored ran there. A rule with
+  // neither is not evaluated: it is left out of the score and listed in `not_evaluated_rules`. Only
+  // results from complete jobs that ran every rule are reused, never from a dry run, from TEST data
+  // or from another originator. The scores of a dry run, or of a job on TEST data, reuse nothing, and
+  // neither do those of a job whose originator is not known.
+  //
+  // The rules of an area are those it includes directly or through a rule set when the job is scored. Failing rules lower the score by the weight of their worst finding's
+  // severity (CRITICAL 10, ERROR 5, WARNING 1, INFO 0), out of what every counted rule could
   // lose: its default severity's weight, or its worst finding's when that is higher. A rule counts
   // once however many findings it has. The score is then
   // capped by the area's worst finding: 0 for CRITICAL, at most 59 for ERROR and at most 89 for
@@ -230,11 +238,12 @@ message AreaScore {
   optional entur.validation.v1.Severity worst_severity = 3 [(gnostic.openapi.v3.property) = {
     example: {yaml: "\"WARNING\""}
   }];
-  // The number of the area's rules that ran in the job.
+  // The number of the area's rules the score counts: those that ran in the job and those with a
+  // reused result. Together with not_evaluated_rules, every rule of the area.
   int32 total_rules = 4 [(gnostic.openapi.v3.property) = {
     example: {yaml: "12"}
   }];
-  // The number of the area's rules that found something above INFO.
+  // The number of the counted rules that found something above INFO.
   int32 failed_rules = 5 [(gnostic.openapi.v3.property) = {
     example: {yaml: "2"}
   }];
@@ -268,13 +277,52 @@ message AreaScore {
       example: {yaml: "\"OFFICIAL\""}
     }
   ];
+  // The results the score counts that come from an earlier job, ordered by rule id. Always empty for
+  // DRY_RUN and DRY_RUN_SHADOW.
+  repeated ReusedResult reused_results = 13;
+  // The area's ACTIVE rules the score does not count because they have no result to use, ordered by
+  // rule id. Always empty for DRY_RUN and DRY_RUN_SHADOW.
+  repeated RuleVersion not_evaluated_rules = 14;
+}
+
+// A result from an earlier job that an area score counts.
+message ReusedResult {
+  // The rule version that ran.
+  RuleVersion rule = 1 [(google.api.field_behavior) = REQUIRED];
+  // The id of the job the result comes from (`ValidationJob.validation_job`).
+  string validation_job = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b\""}
+    }
+  ];
+  // When the rule finished running in that job.
+  google.protobuf.Timestamp end_time = 3 [(google.api.field_behavior) = REQUIRED];
+}
+
+// One version of a validation rule.
+message RuleVersion {
+  // The database id of the version (`ValidationRule.id`).
+  int32 id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "1"}
+    }
+  ];
+  // The `rule_id` of the rule, the same for all its versions.
+  string rule_id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\""}
+    }
+  ];
 }
 
 // Which rule results an area score counts.
 enum AreaScoreKind {
   // Unspecified kind. Never set by zagar.
   AREA_SCORE_KIND_UNSPECIFIED = 0;
-  // Counts only the results of ACTIVE rules: the area's score. Never given for a dry run.
+  // Counts only the results of ACTIVE rules, reused ones included: the area's score. Never given for a dry run.
   OFFICIAL = 1;
   // Counts each rule's SHADOW result where it has one, and its ACTIVE result otherwise, including
   // rules with only a shadow version: how the area would score if its shadowed versions went live.
