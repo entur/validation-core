@@ -297,7 +297,12 @@ message ReusedResult {
     }
   ];
   // When the rule finished running in that job.
-  google.protobuf.Timestamp end_time = 3 [(google.api.field_behavior) = REQUIRED];
+  google.protobuf.Timestamp end_time = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"2026-01-01T12:00:00Z\""}
+    }
+  ];
 }
 
 // One version of a validation rule.

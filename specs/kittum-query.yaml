@@ -436,6 +436,7 @@ components:
                             defaultSeverity: ERROR
                             payloadTypes:
                               - rutedata
+                            name: netex-xsd
                     type: array
                     items:
                         $ref: '#/components/schemas/AreaRules'
@@ -454,6 +455,7 @@ components:
                         defaultSeverity: ERROR
                         payloadTypes:
                           - rutedata
+                        name: netex-xsd
         ListValidationRulesForStageResponse:
             type: object
             properties:

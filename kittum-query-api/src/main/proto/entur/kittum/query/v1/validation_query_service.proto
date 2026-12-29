@@ -217,7 +217,7 @@ message ListRulesForAreasRequest {
 message ListRulesForAreasResponse {
   // The ACTIVE rules of each requested area that exists, in no particular order.
   repeated AreaRules area_rules = 1 [(gnostic.openapi.v3.property) = {
-    example: {yaml: "[{\"area\": {\"id\": \"0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31\", \"name\": \"Rutedata\"}, \"rules\": [{\"id\": 1, \"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3, \"defaultSeverity\": \"ERROR\", \"payloadTypes\": [\"rutedata\"]}]}]"}
+    example: {yaml: "[{\"area\": {\"id\": \"0193a4c2-7a3b-7d5e-8c2d-4a8b6f3e9a31\", \"name\": \"Rutedata\"}, \"rules\": [{\"id\": 1, \"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3, \"defaultSeverity\": \"ERROR\", \"payloadTypes\": [\"rutedata\"], \"name\": \"netex-xsd\"}]}]"}
   }];
 }
 

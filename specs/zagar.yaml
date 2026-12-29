@@ -382,6 +382,7 @@ components:
                         ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                         name: netex-xsd
                     validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                    endTime: '2026-01-01T12:00:00Z'
                 notEvaluatedRules:
                   - id: 1
                     ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
@@ -505,6 +506,7 @@ components:
                             ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                             name: netex-xsd
                         validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                        endTime: '2026-01-01T12:00:00Z'
                     notEvaluatedRules:
                       - id: 1
                         ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
@@ -725,6 +727,7 @@ components:
                     type: string
                     description: The id of the job the result comes from (`ValidationJob.validation_job`).
                 endTime:
+                    example: '2026-01-01T12:00:00Z'
                     type: string
                     description: When the rule finished running in that job.
                     format: date-time
@@ -735,6 +738,7 @@ components:
                     ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     name: netex-xsd
                 validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
+                endTime: '2026-01-01T12:00:00Z'
         RuleResult:
             type: object
             properties:
