@@ -220,7 +220,7 @@ class XmlDatasetReader(
     }
 }
 
-/** Replaced so a file name can't forge a log line. */
+/** Matches control characters and Unicode line breaks, replaced so a file name can't forge a log line. */
 private val CONTROL_CHARACTERS = Regex("[\\p{Cc}\\u2028\\u2029]")
 
 private fun String.withoutControlCharacters() = replace(CONTROL_CHARACTERS, "_")

@@ -4,7 +4,9 @@ import no.entur.validation.proto.v1.Cardinality
 import no.entur.validation.proto.v1.XPathRule
 import org.w3c.dom.Document
 import org.xml.sax.SAXParseException
+import org.xml.sax.helpers.DefaultHandler
 import java.io.InputStream
+import java.io.UnsupportedEncodingException
 import javax.xml.XMLConstants
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.xpath.XPathExpressionException
@@ -65,9 +67,18 @@ class XPathRuleEngine {
     /**
      * Parses [xml] into a tree, which XPath needs whole.
      *
-     * @throws SAXParseException when the document is not well-formed or has a doctype.
+     * @throws SAXParseException when the document is not well-formed, has a doctype or names an unknown encoding.
      */
-    fun parse(xml: InputStream): Document = documentBuilderFactory.get().newDocumentBuilder().parse(xml)
+    fun parse(xml: InputStream): Document {
+        // The JDK's default handler prints every malformed document to stderr; this one only throws.
+        val builder = documentBuilderFactory.get().newDocumentBuilder().apply { setErrorHandler(DefaultHandler()) }
+        return try {
+            builder.parse(xml)
+        } catch (e: UnsupportedEncodingException) {
+            // An IOException, which a caller would take for a failure to read the stream.
+            throw SAXParseException("The document's encoding is not supported: ${e.message}", null, e)
+        }
+    }
 }
 
 /** An XPath rule that can't be run as it is written; the message says what is wrong with it. */

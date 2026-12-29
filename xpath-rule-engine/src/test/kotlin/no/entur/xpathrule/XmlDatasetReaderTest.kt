@@ -8,6 +8,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.util.Random
+import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -278,6 +279,46 @@ class XmlDatasetReaderTest {
         val zip = zipOf(*Array(66_000) { "$it.txt" to "" }, "line.xml" to "<a/>")
 
         assertEquals(listOf("line.xml" to "<a/>"), collect("dataset.zip", zip))
+    }
+
+    @Test
+    fun `should reject an archive cut off after a zip stored inside it`() {
+        val inner = zipOf("inner.xml" to "<a/>").readBytes()
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { zip ->
+            val stored =
+                ZipEntry("inner.zip").apply {
+                    method = ZipEntry.STORED
+                    size = inner.size.toLong()
+                    crc = CRC32().apply { update(inner) }.value
+                }
+            zip.putNextEntry(stored)
+            zip.write(inner)
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("line.xml"))
+            zip.write("<b/>".toByteArray())
+            zip.closeEntry()
+        }
+        val whole = bytes.toByteArray()
+        val lineHeader = whole.indices.last { i -> whole.startsWith(LOCAL_HEADER, i) }
+
+        assertEquals(listOf("line.xml" to "<b/>"), collect("dataset.zip", ByteArrayInputStream(whole)))
+        for (end in listOf(lineHeader, lineHeader + 10)) {
+            assertThrows<CorruptDatasetException> { collect("dataset.zip", ByteArrayInputStream(whole.copyOf(end))) }
+        }
+    }
+
+    @Test
+    fun `should reject a damaged header in an archive with more members than its end record can count`() {
+        val whole = zipOf(*Array(66_000) { "$it.txt" to "" }, "line.xml" to "<a/>").readBytes()
+        val headers = whole.indices.filter { i -> whole.startsWith(LOCAL_HEADER, i) }
+
+        // Early, and past the 65,535 members the ordinary end record can count.
+        for (damaged in listOf(100, 65_800)) {
+            val archive = whole.copyOf().also { it[headers[damaged]] = 0 }
+
+            assertThrows<CorruptDatasetException> { collect("dataset.zip", ByteArrayInputStream(archive)) }
+        }
     }
 
     private fun ByteArray.startsWith(

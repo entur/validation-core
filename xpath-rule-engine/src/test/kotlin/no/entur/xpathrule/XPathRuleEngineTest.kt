@@ -10,6 +10,10 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.xml.sax.SAXParseException
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.PrintStream
 
 class XPathRuleEngineTest {
     private val engine = XPathRuleEngine()
@@ -87,6 +91,40 @@ class XPathRuleEngineTest {
     @Test
     fun `should refuse a document that is not well-formed`() {
         assertThrows<SAXParseException> { engine.parse("<a>".byteInputStream()) }
+    }
+
+    @Test
+    fun `should refuse a document in an encoding it cannot read as one that is not well-formed`() {
+        assertThrows<SAXParseException> { engine.parse("""<?xml version="1.0" encoding="bogus"?><a/>""".byteInputStream()) }
+        assertThrows<SAXParseException> {
+            engine.parse(
+                byteArrayOf(*"<a>".toByteArray(), 0xFF.toByte(), *"</a>".toByteArray()).inputStream(),
+            )
+        }
+    }
+
+    @Test
+    fun `should pass on a failure to read the stream as it is`() {
+        val failing =
+            object : InputStream() {
+                override fun read(): Int = throw IOException("connection reset")
+            }
+
+        assertEquals("connection reset", assertThrows<IOException> { engine.parse(failing) }.message)
+    }
+
+    @Test
+    fun `should print nothing for a document that is not well-formed`() {
+        val stderr = System.err
+        val printed = ByteArrayOutputStream()
+        System.setErr(PrintStream(printed))
+        try {
+            assertThrows<SAXParseException> { engine.parse("<a>".byteInputStream()) }
+        } finally {
+            System.setErr(stderr)
+        }
+
+        assertEquals("", printed.toString())
     }
 
     @Test

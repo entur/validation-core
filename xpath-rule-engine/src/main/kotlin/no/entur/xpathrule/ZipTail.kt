@@ -7,7 +7,7 @@ import java.io.InputStream
 internal class ZipTail(
     source: InputStream,
 ) : FilterInputStream(source) {
-    private val tail = ByteArray(END_RECORD_BYTES + MAX_COMMENT_BYTES)
+    private val tail = ByteArray(ZIP64_END_RECORD_BYTES + ZIP64_LOCATOR_BYTES + END_RECORD_BYTES + MAX_COMMENT_BYTES)
     private var total = 0L
 
     override fun read(): Int {
@@ -57,25 +57,56 @@ internal class ZipTail(
         return false
     }
 
-    /** How many members the archive's end record lists; null without an end record, 0 when it leaves the number to zip64's. */
-    fun listedMembers(): Int? {
-        val size = minOf(total, tail.size.toLong()).toInt()
-        val start = total - size
+    /**
+     * How many members the archive's end record lists; null without one. A record counts only when it ends
+     * the archive and its central directory lies right before it, counted from the start of the archive: a
+     * zip stored inside this one has an end record too, and an archive cut off after it must not pass.
+     */
+    fun listedMembers(): Long? =
+        (total - END_RECORD_BYTES downTo tailStart).firstNotNullOfOrNull { at ->
+            if (uint32(at) == END_SIGNATURE && at + END_RECORD_BYTES + uint16(at + 20) == total) membersOf(at) else null
+        }
 
-        fun byte(i: Int) = tail[((start + i) % tail.size).toInt()].toInt() and 0xFF
-        val at = (size - END_RECORD_BYTES downTo 0).firstOrNull { i -> END_SIGNATURE.indices.all { byte(i + it) == END_SIGNATURE[it] } }
-        val listed = at?.let { byte(it + MEMBERS_OFFSET) or (byte(it + MEMBERS_OFFSET + 1) shl 8) }
-        return if (listed == ZIP64_MEMBERS) 0 else listed
+    private fun membersOf(endRecord: Long): Long? {
+        val zip64 = zip64EndRecord(endRecord)
+        return if (zip64 != null) {
+            uint64(zip64 + 32).takeIf { uint64(zip64 + 48) + uint64(zip64 + 40) == zip64 }
+        } else {
+            uint16(endRecord + 10).toLong().takeIf { uint32(endRecord + 16) + uint32(endRecord + 12) == endRecord }
+        }
     }
+
+    /** Where the zip64 end record is, which holds the numbers too large for the ordinary one; null when there is none. */
+    private fun zip64EndRecord(endRecord: Long): Long? {
+        val locator = endRecord - ZIP64_LOCATOR_BYTES
+        if (locator < tailStart || uint32(locator) != ZIP64_LOCATOR_SIGNATURE) return null
+        return uint64(locator + 8).takeIf { it in tailStart..locator - ZIP64_END_RECORD_BYTES && uint32(it) == ZIP64_END_SIGNATURE }
+    }
+
+    private val tailStart get() = maxOf(0, total - tail.size)
+
+    private fun uint16(at: Long): Int = byte(at) or (byte(at + 1) shl 8)
+
+    private fun uint32(at: Long): Long = uint16(at).toLong() or (uint16(at + 2).toLong() shl 16)
+
+    private fun uint64(at: Long): Long = uint32(at) or (uint32(at + 4) shl 32)
+
+    private fun byte(at: Long): Int = tail[(at % tail.size).toInt()].toInt() and 0xFF
 
     private companion object {
         const val END_RECORD_BYTES = 22
         const val MAX_COMMENT_BYTES = 0xFFFF
-        const val MEMBERS_OFFSET = 10
-        const val ZIP64_MEMBERS = 0xFFFF
+        const val ZIP64_LOCATOR_BYTES = 20
+        const val ZIP64_END_RECORD_BYTES = 56
         const val BUFFER_BYTES = 64 * 1024
 
-        /** `PK\u0005\u0006`. */
-        val END_SIGNATURE = intArrayOf(0x50, 0x4B, 0x05, 0x06)
+        /** `PK\u0005\u0006`, little-endian as all numbers in a zip. */
+        const val END_SIGNATURE = 0x06054B50L
+
+        /** `PK\u0006\u0007`. */
+        const val ZIP64_LOCATOR_SIGNATURE = 0x07064B50L
+
+        /** `PK\u0006\u0006`. */
+        const val ZIP64_END_SIGNATURE = 0x06064B50L
     }
 }
