@@ -242,4 +242,6 @@ message ActiveRuleRef {
   // The names of the payload types the version applies to: one for a STRUCTURAL or LOCAL rule, one
   // or more for a GLOBAL one.
   repeated string payload_types = 5 [(google.api.field_behavior) = REQUIRED];
+  // The version's name.
+  string name = 6 [(google.api.field_behavior) = REQUIRED];
 }

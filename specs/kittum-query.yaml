@@ -258,6 +258,7 @@ components:
               - version
               - defaultSeverity
               - payloadTypes
+              - name
             type: object
             properties:
                 id:
@@ -288,6 +289,9 @@ components:
                     description: |-
                         The names of the payload types the version applies to: one for a STRUCTURAL or LOCAL rule, one
                          or more for a GLOBAL one.
+                name:
+                    type: string
+                    description: The version's name.
             description: The ACTIVE version of a rule, without its content.
         AreaRef:
             required:

@@ -316,6 +316,13 @@ message RuleVersion {
       example: {yaml: "\"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\""}
     }
   ];
+  // The version's name.
+  string name = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "\"netex-xsd\""}
+    }
+  ];
 }
 
 // Which rule results an area score counts.

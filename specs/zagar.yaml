@@ -380,10 +380,12 @@ components:
                   - rule:
                         id: 1
                         ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                        name: netex-xsd
                     validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
                 notEvaluatedRules:
                   - id: 1
                     ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    name: netex-xsd
         FieldViolation:
             description: One request field that failed validation.
             required:
@@ -501,10 +503,12 @@ components:
                       - rule:
                             id: 1
                             ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                            name: netex-xsd
                         validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
                     notEvaluatedRules:
                       - id: 1
                         ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                        name: netex-xsd
         ListResultsResponse:
             type: object
             properties:
@@ -729,6 +733,7 @@ components:
                 rule:
                     id: 1
                     ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                    name: netex-xsd
                 validationJob: b6e43c3a-2e3e-4c5a-8f1a-2f6a6e1c9d3b
         RuleResult:
             type: object
@@ -809,6 +814,7 @@ components:
             required:
               - id
               - ruleId
+              - name
             type: object
             properties:
                 id:
@@ -820,10 +826,15 @@ components:
                     example: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     type: string
                     description: The `rule_id` of the rule, the same for all its versions.
+                name:
+                    example: netex-xsd
+                    type: string
+                    description: The version's name.
             description: One version of a validation rule.
             example:
                 id: 1
                 ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
+                name: netex-xsd
         SqlRule:
             required:
               - message
