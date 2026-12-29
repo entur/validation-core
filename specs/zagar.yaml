@@ -148,17 +148,20 @@ paths:
                  score is the state of the originator's data when the job ran, not only of the job's own dataset:
                  it counts the results of the area's rules that ran in the job, and for each of its other ACTIVE
                  rules the result from the originator's latest earlier official job for the rule's payload type
-                 (`reused_results`), if the version that is ACTIVE when the job is scored ran there. A rule with
-                 neither is not evaluated: it is left out of the score and listed in `not_evaluated_rules`. Only
+                 (`reused_results`), if the version that is ACTIVE when the job is scored ran there. For a rule
+                 with several payload types, the latest such job of each type other than the scored job's own is
+                 looked in, and the result comes from the newest of them that ran that version; an older job of
+                 the same type is never used instead. A rule with no result from the job itself or an earlier one
+                 is not evaluated: it is left out of the score and listed in `not_evaluated_rules`. Only
                  results from complete jobs that ran every rule are reused, never from a dry run, from TEST data
                  or from another originator. The scores of a dry run, or of a job on TEST data, reuse nothing, and
                  neither do those of a job whose originator is not known.
 
-                 The rules of an area are those it includes directly or through a rule set when the job is scored. Failing rules lower the score by the weight of their worst finding's
-                 severity (CRITICAL 10, ERROR 5, WARNING 1, INFO 0), out of what every counted rule could
-                 lose: its default severity's weight, or its worst finding's when that is higher. A rule counts
-                 once however many findings it has. The score is then
-                 capped by the area's worst finding: 0 for CRITICAL, at most 59 for ERROR and at most 89 for
+                 The rules of an area are those it includes directly or through a rule set when the job is
+                 scored. Failing rules lower the score by the weight of their worst finding's severity (CRITICAL
+                 10, ERROR 5, WARNING 1, INFO 0), out of what every counted rule could lose: its default
+                 severity's weight, or its worst finding's when that is higher. A rule counts once however many
+                 findings it has. The score is then capped by the area's worst finding: 0 for CRITICAL, at most 59 for ERROR and at most 89 for
                  WARNING. No findings, or only INFO ones, scores 100.
 
                  Empty until every stage of the job is complete and the job has been scored. A job where any
