@@ -48,6 +48,7 @@ message ValidationProgress {
 
   // A progress bar for this validation stage. When completed + skipped = total, this stage is complete.
   // (The progress only reflects the number of rules completed or skipped, not the time it takes to run them.)
+  // A stage with total = 0 is complete. This is also how a skipped stage is reported.
   message Overview {
     // The total number of rules in this stage.
     int32 total = 1;

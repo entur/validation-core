@@ -31,9 +31,8 @@ message ValidationDelivery {
   // The single stage to validate. (VALIDATION_STAGE_UNSPECIFIED is invalid.)
   ValidationStage stage = 5;
 
-  // Whether this stage is skipped. No rules run for a skipped delivery: the validator only reports
-  // the stage complete with an empty overview (total = 0), so every stage of a job gets a progress.
-  bool skip = 6;
+  reserved 6;
+  reserved "skip";
 
   // Whether the result should be considered official or not.
   bool is_dry_run = 7;

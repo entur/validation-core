@@ -23,8 +23,8 @@ message ValidationRequest {
   // tool.
   string requested_by = 4;
 
-  // The validation stages to skip. Empty means every stage runs. A skipped stage still gets a
-  // delivery, with skip set, so it reports progress like every other stage.
+  // The validation stages to skip. Empty means every stage runs. A skipped stage gets no
+  // delivery: the orchestrator reports it complete with an empty overview.
   repeated ValidationStage skip_stages = 5;
 
   // Whether the result should be considered official or not.
