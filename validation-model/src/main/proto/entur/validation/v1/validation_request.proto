@@ -41,6 +41,7 @@ message ValidationRequest {
 
   // The stages run in order: STRUCTURAL, LOCAL, GLOBAL. The stages after one with a finding at least this
   // severe are skipped. Unset means the orchestrator's default, CRITICAL.
+  // Works independently of fail_fast, so stages are skipped even when fail_fast is unset.
   optional Severity stage_stop_severity = 9;
 
   // When to stop a stage early. Unset means every rule runs.
