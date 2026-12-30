@@ -3,6 +3,7 @@ syntax = "proto3";
 package entur.validation.v1;
 
 import "entur/validation/v1/enum.proto";
+import "entur/validation/v1/fail_fast.proto";
 import "entur/validation/v1/specific_area.proto";
 import "entur/validation/v1/specific_rule.proto";
 import "entur/validation/v1/validation_data.proto";
@@ -37,4 +38,12 @@ message ValidationRequest {
   // If specified, the rules of these areas run, in addition to `specific_rules`: the rules to run are the union of the two.
   // Empty means the rules of every area run, unless `specific_rules` is specified.
   repeated SpecificArea specific_areas = 8;
+
+  // The stages run in order: STRUCTURAL, LOCAL, GLOBAL. The stages after one with a finding at least this
+  // severe are skipped. Unset means the orchestrator's default, CRITICAL.
+  // Works independently of fail_fast, so stages are skipped even when fail_fast is unset.
+  optional Severity stage_stop_severity = 9;
+
+  // When to stop a stage early. Unset means every rule runs.
+  FailFast fail_fast = 10;
 }
