@@ -8,7 +8,7 @@ option go_package = "github.com/entur/validation-core/gen/entur/validation/v1;va
 option java_multiple_files = true;
 option java_package = "no.entur.validation.proto.v1";
 
-// Stops a LOCAL or GLOBAL stage early, each stage on its own.
+// Stops a stage early, each stage on its own.
 message FailFast {
   // Rules run from the most severe, and once every rule at least this severe has run, the rest of the
   // stage is not run if one of them failed. Unset means every rule runs.
