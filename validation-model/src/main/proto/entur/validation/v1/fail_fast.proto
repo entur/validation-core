@@ -8,17 +8,12 @@ option go_package = "github.com/entur/validation-core/gen/entur/validation/v1;va
 option java_multiple_files = true;
 option java_package = "no.entur.validation.proto.v1";
 
-// When to stop validating early.
+// Stops a LOCAL or GLOBAL stage early, each stage on its own.
 message FailFast {
-  // LOCAL and GLOBAL are skipped when STRUCTURAL has a finding at least this severe. Unset means the
-  // orchestrator's default, CRITICAL. Only read from a request: not set on a delivery.
-  optional Severity structural_stop_severity = 1;
-
-  // Fail-fast within LOCAL and GLOBAL, each on its own: rules run from the most severe, and once every rule
-  // at least this severe has run, the rest of the stage is not run if one of them failed. Unset means
-  // every rule runs.
-  optional Severity stop_on_severity = 2;
+  // Rules run from the most severe, and once every rule at least this severe has run, the rest of the
+  // stage is not run if one of them failed. Unset means every rule runs.
+  optional Severity stop_on_severity = 1;
 
   // Stops at the first finding at least as severe as stop_on_severity instead. No effect without it.
-  bool stop_on_first_failure = 3;
+  bool stop_on_first_failure = 2;
 }
