@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package entur.validation.v1;
 
-import "entur/validation/v1/payload_type.proto";
 import "entur/validation/v1/rule_set.proto";
 import "entur/validation/v1/validation_rule.proto";
 import "gnostic/openapi/v3/annotations.proto";
@@ -70,22 +69,11 @@ message Area {
       example: {yaml: "[{\"id\": 1, \"defaultSeverity\": \"ERROR\", \"stage\": \"STRUCTURAL\", \"name\": \"netex-xsd\", \"description\": \"Validates the file against its XSD.\", \"owner\": 2, \"ruleId\": \"0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f\", \"version\": 3}]"}
     }
   ];
-  // The id of the payload type the area validates. Only read on create and update; responses
-  // carry the full payload type in payload_type.
-  int32 payload_type_id = 5 [
-    (google.api.field_behavior) = INPUT_ONLY,
-    (gnostic.openapi.v3.property) = {
-      example: {yaml: "42"}
-    }
-  ];
-  // The payload type the area validates, as referenced by payload_type_id. Always populated by
-  // the server.
-  PayloadType payload_type = 6 [
-    (google.api.field_behavior) = OUTPUT_ONLY,
-    (gnostic.openapi.v3.property) = {
-      example: {yaml: "{\"id\": 42, \"name\": \"rutedata\", \"owner\": 3, \"updatedAt\": \"2026-01-01T00:00:00Z\"}"}
-    }
-  ];
+  // Which payload types a rule applies to is said by the rule (`ValidationRule.payload_types`), not
+  // by its areas.
+  reserved 5, 6;
+  reserved "payload_type_id", "payload_type";
+
   // The ids of the rule sets scoped to the area. Only read on create and update; responses carry
   // the full rule sets in rule_sets.
   repeated int32 rule_set_ids = 9 [

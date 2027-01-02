@@ -3,6 +3,7 @@ syntax = "proto3";
 package entur.validation.v1;
 
 import "entur/validation/v1/enum.proto";
+import "entur/validation/v1/payload_type.proto";
 import "gnostic/openapi/v3/annotations.proto";
 import "google/api/field_behavior.proto";
 import "google/protobuf/timestamp.proto";
@@ -51,6 +52,24 @@ message ValidationRule {
     (google.api.field_behavior) = REQUIRED,
     (gnostic.openapi.v3.property) = {
       example: {yaml: "\"STRUCTURAL\""}
+    }
+  ];
+  // The ids of the payload types this version applies to: exactly one for a STRUCTURAL or LOCAL
+  // rule, one or more for a GLOBAL rule. They can change in any version that is in DRAFT, also when
+  // the rule has earlier published versions. Only read on create and update; responses carry the
+  // full payload types in payload_types.
+  repeated int32 payload_type_ids = 17 [
+    (google.api.field_behavior) = INPUT_ONLY,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "[42]"}
+    }
+  ];
+  // The payload types this version applies to, as referenced by payload_type_ids. Always populated
+  // by the server.
+  repeated PayloadType payload_types = 18 [
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (gnostic.openapi.v3.property) = {
+      example: {yaml: "[{\"id\": 42, \"name\": \"rutedata\", \"owner\": 3, \"updatedAt\": \"2026-01-01T00:00:00Z\"}]"}
     }
   ];
   // The name of the validation rule.

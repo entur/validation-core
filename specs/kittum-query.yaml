@@ -64,9 +64,10 @@ paths:
               - ValidationQueryService
             summary: List all validation rules for a given stage and payload type.
             description: |-
-                List every validation rule for one stage that an area assigned to the given payload type
-                 includes, either directly or through one of the area's rule sets. A rule reached more than
-                 once is returned once.
+                List every validation rule version for one stage that applies to the given payload type
+                 (`ValidationRule.payload_types`) and whose rule is in at least one area, either directly or
+                 through one of the area's rule sets. A rule reached more than once is returned once, and a rule
+                 with several payload types is returned for each of them.
             operationId: ValidationQueryService_ListValidationRulesForStage
             parameters:
               - name: payloadType
@@ -385,6 +386,41 @@ components:
                     owner: 2
                     ruleId: 0193a4c2-5b1e-7c3d-9a8f-2b6e4d1c7e1f
                     version: 4
+        PayloadType:
+            required:
+              - name
+              - owner
+            type: object
+            properties:
+                id:
+                    example: 42
+                    type: integer
+                    description: The database id of the payload type.
+                    format: int32
+                name:
+                    example: rutedata
+                    type: string
+                    description: The name of the payload type.
+                owner:
+                    example: 3
+                    type: integer
+                    description: The database id of the owner of the payload type.
+                    format: int32
+                updatedAt:
+                    readOnly: true
+                    example: '2026-01-01T00:00:00Z'
+                    type: string
+                    description: |-
+                        The timestamp the payload type was last updated. Always populated by the server; a value set
+                         by the client is ignored, not an error.
+                    format: date-time
+            description: A named intake point for a set of files, owned by exactly
+                one Owner.
+            example:
+                id: 42
+                name: rutedata
+                owner: 3
+                updatedAt: '2026-01-01T00:00:00Z'
         ProblemDetail:
             description: RFC 9457 Problem Details for HTTP APIs.
             required:
@@ -540,6 +576,32 @@ components:
                         The stage the validation rule runs in. It can only change while the rule's first version is a
                          draft that has never been in SHADOW: from then on it is the same for every version.
                     format: enum
+                payloadTypeIds:
+                    writeOnly: true
+                    example:
+                      - 42
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+                    description: |-
+                        The ids of the payload types this version applies to: exactly one for a STRUCTURAL or LOCAL
+                         rule, one or more for a GLOBAL rule. They can change in any version that is in DRAFT, also when
+                         the rule has earlier published versions. Only read on create and update; responses carry the
+                         full payload types in payload_types.
+                payloadTypes:
+                    readOnly: true
+                    example:
+                      - id: 42
+                        name: rutedata
+                        owner: 3
+                        updatedAt: '2026-01-01T00:00:00Z'
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/PayloadType'
+                    description: |-
+                        The payload types this version applies to, as referenced by payload_type_ids. Always populated
+                         by the server.
                 name:
                     example: netex-xsd
                     type: string
@@ -617,6 +679,13 @@ components:
                 version: 3
                 defaultSeverity: ERROR
                 stage: STRUCTURAL
+                payloadTypeIds:
+                  - 42
+                payloadTypes:
+                  - id: 42
+                    name: rutedata
+                    owner: 3
+                    updatedAt: '2026-01-01T00:00:00Z'
                 name: netex-xsd
                 description: Validates the file against its XSD.
                 owner: 2
